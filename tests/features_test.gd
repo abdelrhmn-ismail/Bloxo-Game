@@ -28,6 +28,7 @@ func _run() -> void:
 	await _test_powerups()
 	await _test_rescue()
 	await _test_gifts()
+	await _test_exit_confirm()
 
 	for key in backup:
 		SaveData.set(key, backup[key])
@@ -274,6 +275,26 @@ func _drag(game: GameScreen, slot: int, cell: Vector2i) -> void:
 	t.pressed = false
 	t.position = finger
 	game._unhandled_input(t)
+
+
+## Android Back on the menu asks first; Back again (or "Keep playing") stays.
+func _test_exit_confirm() -> void:
+	SaveData.last_daily_date = Time.get_date_string_from_system() # no daily-gift pop-up
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await tree.process_frame
+	main.show_menu()
+	await tree.process_frame
+	var menu := main.current as MenuScreen
+	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(menu.is_exit_open(), "Back on the menu asks before leaving")
+	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not menu.is_exit_open(), "Back again closes the question")
+	menu.open_settings()
+	main.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(not menu.settings_open and not menu.is_exit_open(), "Back closes Settings first")
+	main.queue_free()
+	await tree.process_frame
 
 
 func _check(ok: bool, msg: String) -> void:

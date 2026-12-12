@@ -12,6 +12,7 @@ var inventory_icons := {} # kind -> PowerupIcon
 var gift_button: Button
 var settings_panel: SettingsPanel
 var settings_open := false
+var exit_panel: OverlayPanel # "Leave the game?" (Android Back on the menu)
 
 
 func _ready() -> void:
@@ -85,6 +86,28 @@ func open_settings() -> void:
 	settings_panel.back_pressed.connect(close_settings)
 	settings_panel.how_to_play_pressed.connect(func(): how_to_play_pressed.emit())
 	add_child(settings_panel)
+
+
+# --- exit confirmation ------------------------------------------------------
+
+func is_exit_open() -> bool:
+	return exit_panel != null
+
+
+func open_exit_confirm() -> void:
+	if exit_panel:
+		return
+	exit_panel = OverlayPanel.new()
+	exit_panel.add_text(Lang.t("EXIT_TITLE"), 72, Palette.text)
+	exit_panel.add_button(Lang.t("STAY"), close_exit_confirm, Palette.button_primary)
+	exit_panel.add_button(Lang.t("EXIT"), func(): get_tree().quit(), Palette.button)
+	add_child(exit_panel)
+
+
+func close_exit_confirm() -> void:
+	if exit_panel:
+		exit_panel.queue_free()
+		exit_panel = null
 
 
 func close_settings() -> void:

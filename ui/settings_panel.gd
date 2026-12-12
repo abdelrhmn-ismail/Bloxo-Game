@@ -3,7 +3,8 @@ extends OverlayPanel
 ## Settings behind the gear icon, grouped in sections:
 ##   Sound & vibration – Sound / Music / Vibration toggles side by side
 ##   Look & language   – Theme, Language
-##   Gameplay          – Hints (+ How to play, from the menu only)
+##   Gameplay          – Hints (+ How to play, from the menu only),
+##                       Share / Rate on Google Play
 ## Theme / language changes rebuild the screen; the owner re-opens this
 ## panel afterwards so the player stays in Settings.
 
@@ -44,6 +45,18 @@ func setup(show_how_to_play: bool) -> void:
 		var help := UIKit.button(Lang.t("HOW_TO_PLAY").to_upper(), Vector2(640, 100), 38, Palette.text_dim)
 		help.pressed.connect(func(): how_to_play_pressed.emit())
 		box.add_child(help)
+
+	# Share the game / rate it on Google Play.
+	var more := HBoxContainer.new()
+	more.alignment = BoxContainer.ALIGNMENT_CENTER
+	more.add_theme_constant_override("separation", 16)
+	box.add_child(more)
+	var share := UIKit.button(Lang.t("SHARE").to_upper(), Vector2(312, 100), 36, Palette.button)
+	share.pressed.connect(func(): StoreActions.share_game())
+	more.add_child(share)
+	var rate := UIKit.button(Lang.t("RATE").to_upper(), Vector2(312, 100), 36, Palette.accent)
+	rate.pressed.connect(func(): StoreActions.rate_game())
+	more.add_child(rate)
 
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 12)

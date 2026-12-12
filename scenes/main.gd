@@ -6,7 +6,7 @@ extends Node
 ##   godot --path . -- --theme=candy --screen=game-demo
 ##   --theme=<id>        preview a theme without saving it
 ##   --lang=<code>       preview a language (en fr de es it ar) without saving it
-##   --screen=menu|settings|game|game-demo|pause|game-settings|gameover|tutorial|hint
+##   --screen=menu|settings|exit|game|game-demo|pause|game-settings|gameover|tutorial|hint
 ##                       skip the splash and open that screen
 ##   --shot=<file.png>   save a screenshot after ~1.5 s, then quit
 
@@ -49,6 +49,9 @@ func _ready() -> void:
 		"settings":
 			show_menu()
 			(current as MenuScreen).open_settings()
+		"exit":
+			show_menu()
+			(current as MenuScreen).open_exit_confirm()
 		"game-settings":
 			show_game(false, 12)
 			current.call_deferred("_open_settings")
@@ -119,9 +122,13 @@ func _on_theme_changed() -> void:
 
 
 func _notification(what: int) -> void:
-	# Android "Back" on the menu closes the app (in game it opens Pause).
+	# Android "Back" on the menu asks "Leave the game?" first; Back again
+	# closes that question (in game it opens Pause).
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and current is MenuScreen:
-		if (current as MenuScreen).settings_open:
-			(current as MenuScreen).close_settings()
+		var menu := current as MenuScreen
+		if menu.is_exit_open():
+			menu.close_exit_confirm()
+		elif menu.settings_open:
+			menu.close_settings()
 		else:
-			get_tree().quit()
+			menu.open_exit_confirm()

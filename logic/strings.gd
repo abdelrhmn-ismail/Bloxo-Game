@@ -162,6 +162,25 @@ const TEXT := {
 		"es": "Juego", "it": "Gioco", "ar": "اللعب"},
 	"BACK": {"en": "Back", "fr": "Retour", "de": "Zurück",
 		"es": "Volver", "it": "Indietro", "ar": "رجوع"},
+	"SHARE": {"en": "Share", "fr": "Partager", "de": "Teilen",
+		"es": "Compartir", "it": "Condividi", "ar": "مشاركة"},
+	"RATE": {"en": "Rate", "fr": "Noter", "de": "Bewerten",
+		"es": "Valorar", "it": "Valuta", "ar": "قيّم اللعبة"},
+	"SHARE_MESSAGE": {
+		"en": "I'm playing Bloxo, a relaxing block puzzle. Can you beat my score?",
+		"fr": "Je joue à Bloxo, un puzzle de blocs relaxant. Tu peux battre mon score ?",
+		"de": "Ich spiele Bloxo, ein entspannendes Block-Puzzle. Schaffst du meinen Rekord?",
+		"es": "Estoy jugando a Bloxo, un puzle de bloques relajante. ¿Superas mi récord?",
+		"it": "Sto giocando a Bloxo, un rilassante puzzle a blocchi. Batti il mio punteggio?",
+		"ar": "أنا ألعب Bloxo، لعبة ألغاز مكعبات ممتعة ومريحة. هل يمكنك تحطيم رقمي؟"},
+
+	# --- exit confirmation (Back on the main menu) ---
+	"EXIT_TITLE": {"en": "Leave the game?", "fr": "Quitter le jeu ?", "de": "Spiel verlassen?",
+		"es": "¿Salir del juego?", "it": "Uscire dal gioco?", "ar": "الخروج من اللعبة؟"},
+	"EXIT": {"en": "Exit", "fr": "Quitter", "de": "Beenden",
+		"es": "Salir", "it": "Esci", "ar": "خروج"},
+	"STAY": {"en": "Keep playing", "fr": "Continuer à jouer", "de": "Weiterspielen",
+		"es": "Seguir jugando", "it": "Continua a giocare", "ar": "متابعة اللعب"},
 }
 
 

@@ -26,12 +26,12 @@ Bloxo: Block Puzzle
 
 **Short description**
 ```
-Drag blocks, clear lines, chain combos! A relaxing offline puzzle with 4 themes.
+Free offline block puzzle! Drag blocks, clear lines, chain combos. No ads.
 ```
 
 **Full description**
 ```
-Bloxo is a calm, colorful block puzzle you can play anywhere, even without internet.
+Bloxo is a free block puzzle game: calm, colorful and fully offline. A classic brain game you can play anywhere, with no WiFi needed and no ads.
 
 Drag pieces onto the 9×9 board. Fill a full row or column to clear it. Clear several lines at once and keep clearing to build big combos. The game ends when none of your pieces fit, so plan ahead!
 
@@ -55,12 +55,19 @@ Each theme has its own music.
 • Undo – take back your last move
 Get free power-ups every day and every hour.
 
+★ PERFECT IF YOU LOVE
+• Classic block puzzle and grid puzzle games
+• Wood block, jewel and candy puzzles
+• Brain teasers and logic games that train your mind
+• Relaxing offline games to play without WiFi
+
 ★ MADE FOR YOU
 • Plays fully offline
 • No ads
 • Auto-save: continue your game any time
 • Short tutorial and smart hints
 • 6 languages: English, Arabic, French, German, Spanish, Italian
+• Share Bloxo with friends and rate it from Settings
 
 Train your brain, beat your best score and relax with Bloxo!
 ```
@@ -76,12 +83,12 @@ Bloxo: لغز المكعبات
 
 **Short description**
 ```
-اسحب المكعبات، امسح الصفوف واصنع كومبو! لغز هادئ بدون إنترنت مع 4 ثيمات.
+لعبة ألغاز مكعبات مجانية بدون إنترنت! اسحب المكعبات وامسح الخطوط. بلا إعلانات.
 ```
 
 **Full description**
 ```
-Bloxo لعبة ألغاز مكعبات هادئة وملوّنة تلعبها في أي مكان، حتى بدون إنترنت.
+Bloxo لعبة ألغاز مكعبات مجانية، هادئة وملوّنة وتعمل بالكامل بدون إنترنت. لعبة ذكاء كلاسيكية تلعبها في أي مكان، بلا واي فاي وبلا إعلانات.
 
 اسحب القطع إلى اللوحة 9×9. املأ صفًا أو عمودًا كاملًا ليختفي. امسح عدة خطوط مرة واحدة واستمر في المسح لتصنع كومبو كبير. تنتهي اللعبة عندما لا تتسع أي قطعة، فخطّط جيدًا!
 
@@ -105,12 +112,19 @@ Bloxo لعبة ألغاز مكعبات هادئة وملوّنة تلعبها ف
 • التراجع – تلغي آخر حركة
 احصل على أدوات مجانية كل يوم وكل ساعة.
 
+★ مثالية لمحبي
+• ألغاز المكعبات الكلاسيكية وألعاب الشبكة
+• ألغاز المكعبات الخشبية والجواهر والحلوى
+• ألعاب الذكاء والمنطق وتمرين العقل
+• الألعاب الهادئة التي تعمل بدون إنترنت
+
 ★ مصممة لك
 • تعمل بالكامل بدون إنترنت
 • بدون إعلانات
 • حفظ تلقائي: أكمل لعبتك في أي وقت
 • شرح قصير وتلميحات ذكية
 • 6 لغات: العربية، الإنجليزية، الفرنسية، الألمانية، الإسبانية، الإيطالية
+• شارك Bloxo مع أصدقائك وقيّمها من الإعدادات
 
 درّب عقلك، اكسر أعلى نتيجة لك واسترخِ مع Bloxo!
 ```
@@ -126,12 +140,12 @@ Bloxo : Puzzle de Blocs
 
 **Short description**
 ```
-Glisse les blocs, efface les lignes, enchaîne les combos ! Puzzle hors ligne.
+Puzzle de blocs gratuit hors ligne ! Glisse, efface les lignes. Sans pub.
 ```
 
 **Full description**
 ```
-Bloxo est un puzzle de blocs coloré et relaxant, à jouer partout, même sans internet.
+Bloxo est un jeu de puzzle de blocs gratuit, calme, coloré et entièrement hors ligne. Un jeu de réflexion classique à jouer partout, sans WiFi et sans publicité.
 
 Glisse les pièces sur la grille 9×9. Remplis une ligne ou une colonne pour l'effacer. Efface plusieurs lignes d'un coup et continue pour créer de gros combos. La partie se termine quand plus aucune pièce ne rentre : anticipe !
 
@@ -155,12 +169,19 @@ Chaque thème a sa propre musique.
 • Annuler – reviens sur ton dernier coup
 Des bonus gratuits chaque jour et chaque heure.
 
+★ PARFAIT SI TU AIMES
+• Les puzzles de blocs classiques et les jeux de grille
+• Les puzzles de blocs en bois, de bijoux et de bonbons
+• Les jeux de réflexion et de logique pour entraîner ton cerveau
+• Les jeux relaxants hors ligne, sans WiFi
+
 ★ PENSÉ POUR TOI
 • Fonctionne entièrement hors ligne
 • Sans publicité
 • Sauvegarde automatique
 • Petit tutoriel et indices malins
 • 6 langues : français, anglais, arabe, allemand, espagnol, italien
+• Partage Bloxo avec tes amis et note-le depuis les Paramètres
 
 Entraîne ton cerveau, bats ton record et détends-toi avec Bloxo !
 ```
@@ -176,12 +197,12 @@ Bloxo: Block-Puzzle
 
 **Short description**
 ```
-Blöcke ziehen, Reihen räumen, Combos ketten! Entspanntes Offline-Puzzle.
+Kostenloses Block-Puzzle offline! Blöcke ziehen, Reihen räumen. Keine Werbung.
 ```
 
 **Full description**
 ```
-Bloxo ist ein ruhiges, farbenfrohes Block-Puzzle für überall – auch ohne Internet.
+Bloxo ist ein kostenloses Block-Puzzle-Spiel: ruhig, farbenfroh und komplett offline. Ein klassisches Denkspiel für überall – ohne WLAN und ohne Werbung.
 
 Ziehe Teile auf das 9×9-Feld. Fülle eine ganze Reihe oder Spalte, um sie zu räumen. Räume mehrere Linien auf einmal und bleib dran für große Combos. Das Spiel endet, wenn kein Teil mehr passt – plane voraus!
 
@@ -205,12 +226,19 @@ Jedes Theme hat seine eigene Musik.
 • Rückgängig – letzten Zug zurücknehmen
 Gratis-Power-ups jeden Tag und jede Stunde.
 
+★ PERFEKT, WENN DU MAGST
+• Klassische Block-Puzzles und Raster-Puzzles
+• Holzblock-, Juwelen- und Candy-Puzzles
+• Denkspiele und Logikspiele als Gehirntraining
+• Entspannte Offline-Spiele ohne WLAN
+
 ★ FÜR DICH GEMACHT
 • Komplett offline spielbar
 • Keine Werbung
 • Automatisches Speichern
 • Kurzes Tutorial und clevere Tipps
 • 6 Sprachen: Deutsch, Englisch, Arabisch, Französisch, Spanisch, Italienisch
+• Teile Bloxo mit Freunden und bewerte es in den Einstellungen
 
 Trainiere dein Gehirn, knack deinen Rekord und entspann dich mit Bloxo!
 ```
@@ -226,12 +254,12 @@ Bloxo: Puzzle de Bloques
 
 **Short description**
 ```
-¡Arrastra bloques, borra líneas, encadena combos! Puzzle relajante sin conexión.
+¡Puzzle de bloques gratis sin conexión! Arrastra y borra líneas. Sin anuncios.
 ```
 
 **Full description**
 ```
-Bloxo es un puzzle de bloques tranquilo y colorido para jugar en cualquier lugar, incluso sin internet.
+Bloxo es un juego de puzzle de bloques gratis, tranquilo, colorido y totalmente sin conexión. Un juego de lógica clásico para jugar en cualquier lugar, sin WiFi y sin anuncios.
 
 Arrastra las piezas al tablero de 9×9. Completa una fila o columna para borrarla. Borra varias líneas a la vez y sigue borrando para crear grandes combos. La partida termina cuando ninguna pieza cabe, ¡así que planifica!
 
@@ -255,12 +283,19 @@ Cada tema tiene su propia música.
 • Deshacer – anula tu último movimiento
 Potenciadores gratis cada día y cada hora.
 
+★ PERFECTO SI TE GUSTAN
+• Los puzzles de bloques clásicos y los juegos de cuadrícula
+• Los puzzles de bloques de madera, joyas y caramelos
+• Los juegos de lógica y de ingenio para entrenar tu mente
+• Los juegos relajantes sin conexión ni WiFi
+
 ★ HECHO PARA TI
 • Funciona totalmente sin conexión
 • Sin anuncios
 • Guardado automático
 • Tutorial corto y pistas inteligentes
 • 6 idiomas: español, inglés, árabe, francés, alemán, italiano
+• Comparte Bloxo con tus amigos y valóralo desde Ajustes
 
 ¡Entrena tu mente, supera tu récord y relájate con Bloxo!
 ```
@@ -276,12 +311,12 @@ Bloxo: Puzzle a Blocchi
 
 **Short description**
 ```
-Trascina blocchi, cancella linee, crea combo! Puzzle rilassante anche offline.
+Puzzle a blocchi gratis e offline! Trascina e cancella linee. Senza pubblicità.
 ```
 
 **Full description**
 ```
-Bloxo è un puzzle a blocchi rilassante e colorato da giocare ovunque, anche senza internet.
+Bloxo è un gioco di puzzle a blocchi gratis, rilassante, colorato e completamente offline. Un classico gioco di logica da giocare ovunque, senza WiFi e senza pubblicità.
 
 Trascina i pezzi sulla griglia 9×9. Riempi una riga o una colonna per cancellarla. Cancella più linee insieme e continua per creare grandi combo. La partita finisce quando nessun pezzo entra più: pensa in anticipo!
 
@@ -305,14 +340,46 @@ Ogni tema ha la sua musica.
 • Annulla – torna indietro di una mossa
 Potenziamenti gratis ogni giorno e ogni ora.
 
+★ PERFETTO SE AMI
+• I puzzle a blocchi classici e i giochi a griglia
+• I puzzle con blocchi di legno, gemme e caramelle
+• I giochi di logica e rompicapo per allenare la mente
+• I giochi rilassanti offline, senza WiFi
+
 ★ FATTO PER TE
 • Funziona completamente offline
 • Senza pubblicità
 • Salvataggio automatico
 • Breve tutorial e suggerimenti intelligenti
 • 6 lingue: italiano, inglese, arabo, francese, tedesco, spagnolo
+• Condividi Bloxo con gli amici e valutalo dalle Impostazioni
 
 Allena la mente, batti il tuo record e rilassati con Bloxo!
+```
+
+---
+
+## 📝 Release notes (version 1.0.1)
+
+```
+<en-US>
+New: share Bloxo with friends and rate it from Settings. Pressing Back on the menu now asks before leaving. Bloxo now also runs on Android 7, 8 and 9.
+</en-US>
+<ar>
+جديد: شارك Bloxo مع أصدقائك وقيّمها من الإعدادات. زر الرجوع في القائمة يسألك الآن قبل الخروج. تعمل Bloxo الآن أيضًا على أندرويد 7 و8 و9.
+</ar>
+<fr-FR>
+Nouveau : partage Bloxo avec tes amis et note-le depuis les Paramètres. Le bouton Retour du menu demande avant de quitter. Bloxo fonctionne aussi sur Android 7, 8 et 9.
+</fr-FR>
+<de-DE>
+Neu: Teile Bloxo mit Freunden und bewerte es in den Einstellungen. Zurück im Menü fragt jetzt vor dem Beenden. Bloxo läuft jetzt auch auf Android 7, 8 und 9.
+</de-DE>
+<es-ES>
+Novedades: comparte Bloxo con tus amigos y valóralo desde Ajustes. El botón Atrás del menú pregunta antes de salir. Bloxo ya funciona en Android 7, 8 y 9.
+</es-ES>
+<it-IT>
+Novità: condividi Bloxo con gli amici e valutalo dalle Impostazioni. Indietro nel menu ora chiede prima di uscire. Bloxo ora funziona anche su Android 7, 8 e 9.
+</it-IT>
 ```
 
 ---
