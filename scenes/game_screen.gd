@@ -238,7 +238,7 @@ func _build_hud() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_layer.add_child(hud)
 
-	score_label = UIKit.number_label("0", 120, Palette.text)
+	score_label = UIKit.number_label("0", 108, Palette.text)
 	hud.add_child(score_label)
 
 	best_label = UIKit.number_label("", 48, Palette.accent)
@@ -261,7 +261,7 @@ func _build_hud() -> void:
 	best_bar.add_theme_stylebox_override("fill", fill_s)
 	hud.add_child(best_bar)
 
-	near_best_label = UIKit.label("", 30, Palette.accent)
+	near_best_label = UIKit.label("", 28, Palette.accent)
 	hud.add_child(near_best_label)
 
 	pause_button = UIKit.button("II", Vector2(130, 130), 56)
@@ -269,11 +269,11 @@ func _build_hud() -> void:
 	hud.add_child(pause_button)
 
 	# Tutorial: instruction text above the board + a Skip button.
-	tutorial_label = UIKit.label("", 54, Palette.text)
+	tutorial_label = UIKit.label("", 46, Palette.text)
 	tutorial_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Give it its real width BEFORE any text is set: a wrapping label with
 	# no width puts every word on its own line and grows very tall.
-	tutorial_label.size = Vector2(get_viewport_rect().size.x - 100, 200)
+	tutorial_label.size = Vector2(get_viewport_rect().size.x - 100, 180)
 	hud.add_child(tutorial_label)
 	skip_button = UIKit.button(Lang.t("SKIP"), Vector2(260, 110), 40, Palette.text_dim)
 	skip_button.pressed.connect(_finish_tutorial)
@@ -323,7 +323,7 @@ func _layout() -> void:
 	var bottom_safe := screen_bottom - POWER_BAR_HEIGHT
 
 	var board_px := minf(view_size.x - 80.0, 1000.0)
-	board_px = minf(board_px, (bottom_safe - top_safe) * 0.55)
+	board_px = minf(board_px, (bottom_safe - top_safe) * 0.53)
 	cell_size = board_px / Board.SIZE
 	board_style = null # rebuilt at the new size
 	_layout_version += 1
@@ -331,7 +331,7 @@ func _layout() -> void:
 	CellPainter.set_base_size(_cell_rect(0, 0).size.x)
 	board_origin = Vector2(
 		(view_size.x - board_px) * 0.5,
-		maxf(top_safe + 325.0, top_safe + (bottom_safe - top_safe) * 0.46 - board_px * 0.5))
+		maxf(top_safe + 375.0, top_safe + (bottom_safe - top_safe) * 0.48 - board_px * 0.5))
 
 	var board_bottom := board_origin.y + board_px
 	var tray_y := board_bottom + (bottom_safe - board_bottom) * 0.5
@@ -364,14 +364,15 @@ func _layout() -> void:
 		best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		best_label.position = Vector2(50, top_safe)
 		pause_button.position = Vector2(view_size.x - 180, top_safe)
-	score_label.size = Vector2(view_size.x, 130)
-	score_label.position = Vector2(0, board_origin.y - 244)
+	var board_top := board_origin.y - cell_size * 0.14
+	score_label.size = Vector2(view_size.x, 148)
+	score_label.position = Vector2(0, board_top - 252.0)
 	best_bar.size = Vector2(380, 16)
-	best_bar.position = Vector2((view_size.x - 380.0) * 0.5, board_origin.y - 98)
-	near_best_label.size = Vector2(view_size.x - 80, 44)
-	near_best_label.position = Vector2(40, board_origin.y - 72)
-	tutorial_label.size = Vector2(view_size.x - 100, 200)
-	tutorial_label.position = Vector2(50, board_origin.y - 240)
+	best_bar.position = Vector2((view_size.x - 380.0) * 0.5, board_top - 102.0)
+	near_best_label.size = Vector2(view_size.x - 80, 56)
+	near_best_label.position = Vector2(40, board_top - 78.0)
+	tutorial_label.size = Vector2(view_size.x - 100, 180)
+	tutorial_label.position = Vector2(50, board_top - 215.0)
 	# Long words (e.g. German "Überspringen") make the button wider.
 	var skip_w := maxf(skip_button.size.x, skip_button.get_combined_minimum_size().x)
 	skip_button.position = Vector2(50 if Lang.is_rtl() else view_size.x - 50 - skip_w, top_safe)

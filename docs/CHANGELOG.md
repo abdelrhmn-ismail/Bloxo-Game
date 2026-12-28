@@ -4,6 +4,13 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-28 — v1.4.1 (versionCode 13)
+- **HUD Vertical Spacing Polish (`scenes/game_screen.gd`):**
+  - Rebalanced vertical headroom above the 9×9 board (`board_origin.y`, `score_label`, `best_bar`, `near_best_label`, and `tutorial_label`) so the score digits, golden progress bar, motivational near-best message, and power-up banners never overlap or crowd the board border in both English and Arabic.
+  - Updated `tools/store_shot.gd` to refresh `best_bar` / `near_best_label` on custom-score screenshots and refreshed `store/screenshots/03-gameplay.png`.
+- Documented strict **100% Solo Offline** scope (no leaderboards or social competition) in `docs/PROJECT.md`.
+- Rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.4.0 (versionCode 12)
 - **Daily Challenge, Calendar, Streak & Daily Missions (`logic/daily.gd`, `ui/daily_panel.gd`):**
   - Added a 100% offline deterministic **Daily Challenge** with a unique pre-filled jewel board and target score every day, monthly completion calendar, **Daily Streak** tracking, and `+1` power-up reward on completion.

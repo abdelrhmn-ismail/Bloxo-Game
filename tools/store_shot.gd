@@ -34,3 +34,4 @@ func _ready() -> void:
 		var game: GameScreen = main.get("current")
 		game.state.score = score
 		game.displayed_score = float(score)
+		game._update_best_progress()
