@@ -37,10 +37,9 @@ var idle_time := 0.0
 
 # --- power-ups ---
 var aim_mode := "" # "hammer" / "bomb" while waiting for a tap on the board
-var rescue_mode := false # out of moves, player chose to use a power-up
 var undo_snapshot := {} # game before the last move (for Undo)
 var power_buttons := {} # kind -> PowerupButton
-const POWER_BAR_HEIGHT := 160.0
+const POWER_BAR_HEIGHT := 180.0
 
 # --- layout (recomputed when the screen size changes) ---
 var view_size := Vector2.ZERO
@@ -182,6 +181,7 @@ func _play_demo_moves(count: int) -> void:
 func _process(delta: float) -> void:
 	score_label.text = str(roundi(displayed_score))
 	_update_hint(delta)
+	_update_powerup_charges(delta)
 	# Redraw a layer only when something it shows has changed; otherwise
 	# it keeps showing exactly the same picture.
 	var board_key := _board_key()
@@ -269,7 +269,11 @@ func _refresh_hud_mode() -> void:
 	for kind in power_buttons:
 		var b: PowerupButton = power_buttons[kind]
 		b.visible = not in_tutorial
-		b.set_state(SaveData.powerup_count(kind), aim_mode == kind)
+		b.set_state(
+			SaveData.powerup_count(kind),
+			aim_mode == kind,
+			SaveData.powerup_charge_ratio(kind),
+			SaveData.powerup_charge_seconds_left(kind))
 
 
 func _layout() -> void:
@@ -301,16 +305,18 @@ func _layout() -> void:
 		tray_centers.append(Vector2(view_size.x * 0.5 + (i - 1) * spacing, tray_y))
 	tray_slot_size = Vector2(spacing, minf(bottom_safe - board_bottom, 460.0))
 
-	var bar_gap := 30.0
-	var bar_w := Rewards.KINDS.size() * 200.0 + (Rewards.KINDS.size() - 1) * bar_gap
+	var bar_gap := 24.0
+	var btn_w := 204.0
+	var btn_h := 152.0
+	var bar_w := Rewards.KINDS.size() * btn_w + (Rewards.KINDS.size() - 1) * bar_gap
 	var bar_x := (view_size.x - bar_w) * 0.5
 	var order: Array = Rewards.KINDS.duplicate()
 	if Lang.is_rtl():
 		order.reverse()
 	for i in order.size():
 		var b: PowerupButton = power_buttons[order[i]]
-		b.size = Vector2(200, 130)
-		b.position = Vector2(bar_x + i * (200.0 + bar_gap), screen_bottom - POWER_BAR_HEIGHT + 10)
+		b.size = Vector2(btn_w, btn_h)
+		b.position = Vector2(bar_x + i * (btn_w + bar_gap), screen_bottom - POWER_BAR_HEIGHT + 12)
 
 	best_label.size = Vector2(view_size.x * 0.6, 130)
 	if Lang.is_rtl():
@@ -534,7 +540,7 @@ func _try_pick(pos: Vector2) -> void:
 ## move (logic/hint.gd) with the animated hand.
 func _update_hint(delta: float) -> void:
 	var can_hint := SaveData.hints_on and tutorial_step == 0 and overlay == null \
-		and not state.game_over and drag_slot == -1 and aim_mode == "" and not rescue_mode
+		and not state.game_over and drag_slot == -1 and aim_mode == ""
 	if not can_hint:
 		idle_time = 0.0
 		return
@@ -726,10 +732,9 @@ func _on_game_over() -> void:
 
 func _show_game_over_panel(is_new_best: bool) -> void:
 	var panel := GameOverPanel.new()
-	panel.setup(state.score, SaveData.best_score, is_new_best, _can_rescue())
+	panel.setup(state.score, SaveData.best_score, is_new_best)
 	panel.play_again_pressed.connect(_restart)
 	panel.home_pressed.connect(func(): exit_to_menu.emit())
-	panel.keep_playing_pressed.connect(_start_rescue)
 	_show_overlay(panel)
 
 
@@ -737,8 +742,28 @@ func _show_game_over_panel(is_new_best: bool) -> void:
 # Power-ups: hammer, bomb, shuffle, undo
 # =====================================================================
 
+## Advances active play-time charging for every power-up while actively playing.
+func _update_powerup_charges(delta: float) -> void:
+	if overlay != null or tutorial_step > 0 or state.game_over:
+		return
+	var earned := SaveData.advance_powerup_charges(delta)
+	if not earned.is_empty():
+		Audio.play("new_best", 1.15)
+		_refresh_hud_mode()
+		for kind in earned:
+			if power_buttons.has(kind):
+				var b: PowerupButton = power_buttons[kind]
+				b.flash_earned()
+				_popup("+1 %s" % Lang.t("POWER_" + kind.to_upper()),
+					b.position + Vector2(b.size.x * 0.5, -24), 48, Palette.accent)
+		return
+	for kind in power_buttons:
+		var b: PowerupButton = power_buttons[kind]
+		b.update_charge(SaveData.powerup_charge_ratio(kind), SaveData.powerup_charge_seconds_left(kind))
+
+
 func _on_power_pressed(kind: String) -> void:
-	if overlay != null or tutorial_step > 0 or drag_slot != -1:
+	if overlay != null or tutorial_step > 0 or drag_slot != -1 or state.game_over:
 		return
 	_clear_hint()
 	if aim_mode == kind:
@@ -772,7 +797,7 @@ func _on_power_pressed(kind: String) -> void:
 
 func _cancel_aim() -> void:
 	aim_mode = ""
-	banner_key = "RESCUE" if rescue_mode else ""
+	banner_key = ""
 	_refresh_hud_mode()
 
 
@@ -817,36 +842,11 @@ func _after_powerup() -> void:
 	# silently cancel them, so it is no longer offered.
 	undo_snapshot = {}
 	state.game_over = not state.has_any_move()
-	if rescue_mode:
-		if not state.game_over:
-			rescue_mode = false # saved!
-		elif not _can_rescue():
-			rescue_mode = false
-			_refresh_hud_mode()
-			_on_game_over()
-			return
-		else:
-			banner_key = "RESCUE"
 	_refresh_hud_mode()
-	if not state.game_over:
+	if state.game_over:
+		_on_game_over()
+	else:
 		_save_progress()
-
-
-## Is there any power-up that could still help after running out of moves?
-func _can_rescue() -> bool:
-	for kind in ["hammer", "bomb", "shuffle"]:
-		if SaveData.powerup_count(kind) > 0:
-			return true
-	return SaveData.powerup_count("undo") > 0 and not undo_snapshot.is_empty()
-
-
-## "Keep playing" on the game-over panel: stay on the board and use a power-up.
-func _start_rescue() -> void:
-	_close_overlay()
-	rescue_mode = true
-	state.game_over = false # lets the power-up buttons and board taps work
-	banner_key = "RESCUE"
-	_refresh_hud_mode()
 
 
 # =====================================================================
@@ -991,7 +991,6 @@ func _restart() -> void:
 	pulse = 0.0
 	_clear_hint()
 	aim_mode = ""
-	rescue_mode = false
 	undo_snapshot = {}
 	if tutorial_step == 0:
 		banner_key = ""

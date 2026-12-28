@@ -17,6 +17,9 @@ var theme := ""
 var language := ""
 ## Power-up counts, e.g. {"hammer": 2, "bomb": 0, ...}.
 var powerups := Rewards.STARTER.duplicate()
+## Accumulated active play-time (seconds) toward the next +1 of each power-up.
+var powerup_charge := Rewards.default_charge()
+var _charge_save_accum := 0.0
 ## Local date ("2026-11-12") of the last daily gift claimed.
 var last_daily_date := ""
 ## Unix time of the last hourly gift claimed (0 = never).
@@ -54,6 +57,11 @@ func load_data() -> void:
 	if typeof(saved_powerups) == TYPE_DICTIONARY:
 		for kind in Rewards.KINDS:
 			powerups[kind] = clampi(int(saved_powerups.get(kind, 0)), 0, Rewards.MAX_EACH)
+	var saved_charge = data.get("powerup_charge", {})
+	if typeof(saved_charge) == TYPE_DICTIONARY:
+		for kind in Rewards.KINDS:
+			var interval := Rewards.charge_duration(kind)
+			powerup_charge[kind] = clampf(float(saved_charge.get(kind, 0.0)), 0.0, maxf(0.0, interval - 0.1))
 	last_daily_date = str(data.get("last_daily_date", ""))
 	last_hourly_time = float(data.get("last_hourly_time", 0.0))
 	var game = data.get("saved_game", {})
@@ -91,6 +99,7 @@ func _to_json() -> String:
 		"theme": theme,
 		"language": language,
 		"powerups": powerups,
+		"powerup_charge": powerup_charge,
 		"last_daily_date": last_daily_date,
 		"last_hourly_time": last_hourly_time,
 		"saved_game": saved_game,
@@ -110,6 +119,25 @@ func use_powerup(kind: String) -> bool:
 	powerups[kind] = powerup_count(kind) - 1
 	write()
 	return true
+
+
+## Advances active play-time charging for all power-ups. Saves immediately
+## when a power-up is earned, or periodically every ~15s of play.
+func advance_powerup_charges(delta: float) -> Array[String]:
+	var earned := Rewards.advance_charges(powerups, powerup_charge, delta)
+	_charge_save_accum += delta
+	if not earned.is_empty() or _charge_save_accum >= 15.0:
+		_charge_save_accum = 0.0
+		write()
+	return earned
+
+
+func powerup_charge_ratio(kind: String) -> float:
+	return Rewards.charge_ratio(powerups, powerup_charge, kind)
+
+
+func powerup_charge_seconds_left(kind: String) -> int:
+	return Rewards.charge_seconds_left(powerups, powerup_charge, kind)
 
 
 func daily_gift_ready() -> bool:

@@ -24,6 +24,7 @@ func _init() -> void:
 	test_restore_rejects_broken_shapes()
 	test_random_games_keep_rules()
 	test_rewards()
+	test_powerup_playtime_charging()
 	test_powerups_on_state()
 	test_snapshot_is_a_copy()
 	test_old_8x8_save_is_migrated()
@@ -421,6 +422,42 @@ func test_helper_piece_completes_a_line() -> void:
 		elif not _any_clear(board, shape):
 			wrong += 1
 	check(wrong == 0, "helper piece matches brute force on random boards (%d wrong)" % wrong)
+
+
+func test_powerup_playtime_charging() -> void:
+	var inv := {"hammer": 0, "bomb": 0, "shuffle": 0, "undo": 0}
+	var charge := Rewards.default_charge()
+	check(Rewards.CHARGE_SECONDS["undo"] == 600, "undo charges every 10 min")
+	check(Rewards.CHARGE_SECONDS["shuffle"] == 900, "shuffle charges every 15 min")
+	check(Rewards.CHARGE_SECONDS["hammer"] == 1200, "hammer charges every 20 min")
+	check(Rewards.CHARGE_SECONDS["bomb"] == 1800, "bomb charges every 30 min")
+
+	# 5 minutes of play: nothing earned yet, progress ratios & timers advance.
+	var e1 := Rewards.advance_charges(inv, charge, 300.0)
+	check(e1.is_empty(), "5 min earns nothing yet")
+	check(is_equal_approx(Rewards.charge_ratio(inv, charge, "undo"), 0.5), "undo is 50% charged at 5 min")
+	check(Rewards.charge_seconds_left(inv, charge, "undo") == 300, "undo has 5:00 left")
+
+	# +5 minutes (total 10 min): undo earned (+1), others still charging.
+	var e2 := Rewards.advance_charges(inv, charge, 300.0)
+	check(e2 == ["undo"] and inv["undo"] == 1, "10 min grants +1 undo")
+	check(inv["shuffle"] == 0 and inv["hammer"] == 0 and inv["bomb"] == 0, "others not earned at 10 min")
+
+	# +20 minutes (total 30 min): undo +2 (total 3), shuffle +2 (total 2), hammer +1, bomb +1.
+	var e3 := Rewards.advance_charges(inv, charge, 1200.0)
+	check(inv["undo"] == 3, "30 min total yields 3 undos")
+	check(inv["shuffle"] == 2, "30 min total yields 2 shuffles")
+	check(inv["hammer"] == 1, "30 min total yields 1 hammer (with 10m carried over)")
+	check(inv["bomb"] == 1, "30 min total yields 1 bomb")
+	check(e3.size() == 6, "6 power-ups earned during 20 min step")
+	check(is_equal_approx(Rewards.charge_ratio(inv, charge, "hammer"), 0.5), "hammer carries 10m remainder")
+
+	# Cap at MAX_EACH: stops charging and reports ratio=1.0, seconds_left=0.
+	inv["undo"] = Rewards.MAX_EACH
+	Rewards.advance_charges(inv, charge, 600.0)
+	check(inv["undo"] == Rewards.MAX_EACH, "undo capped at MAX_EACH")
+	check(Rewards.charge_ratio(inv, charge, "undo") == 1.0, "maxed power-up ratio is 1.0")
+	check(Rewards.charge_seconds_left(inv, charge, "undo") == 0, "maxed power-up seconds_left is 0")
 
 
 func _any_clear(board: Board, shape: Array) -> bool:

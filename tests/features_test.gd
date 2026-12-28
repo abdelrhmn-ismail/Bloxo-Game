@@ -16,7 +16,8 @@ func _run() -> void:
 	var backup := {
 		"saved_game": SaveData.saved_game.duplicate(true), "tutorial_done": SaveData.tutorial_done,
 		"hints_on": SaveData.hints_on, "music_on": SaveData.music_on, "theme": SaveData.theme,
-		"powerups": SaveData.powerups.duplicate(), "last_daily_date": SaveData.last_daily_date,
+		"powerups": SaveData.powerups.duplicate(), "powerup_charge": SaveData.powerup_charge.duplicate(),
+		"last_daily_date": SaveData.last_daily_date,
 		"last_hourly_time": SaveData.last_hourly_time, "best_score": SaveData.best_score,
 	}
 	SaveData.saved_game = {}
@@ -26,7 +27,7 @@ func _run() -> void:
 	await _test_hint()
 	await _test_music()
 	await _test_powerups()
-	await _test_rescue()
+	await _test_no_rescue_and_playtime_charge()
 	await _test_gifts()
 	await _test_exit_confirm()
 
@@ -191,12 +192,13 @@ func _test_powerups() -> void:
 	print("power-ups: ok")
 
 
-func _test_rescue() -> void:
-	SaveData.powerups = {"hammer": 0, "bomb": 1, "shuffle": 0, "undo": 0}
+func _test_no_rescue_and_playtime_charge() -> void:
+	# 1) Game Over has NO rescue / "Keep playing" option even with power-ups in stock.
+	SaveData.powerups = {"hammer": 2, "bomb": 2, "shuffle": 2, "undo": 2}
+	SaveData.powerup_charge = Rewards.default_charge()
 	var game := GameScreen.new()
 	tree.root.add_child(game)
 	await tree.process_frame
-	# Build a stuck board: everything full except a scattered pattern, tray = 3x3 squares.
 	for r in Board.SIZE:
 		for c in Board.SIZE:
 			game.state.board.set_cell(c, r, 0 if (r + c) % 2 == 0 else Board.EMPTY)
@@ -206,18 +208,40 @@ func _test_rescue() -> void:
 	_check(game.state.game_over, "test board is stuck")
 	game._show_game_over_panel(false)
 	await tree.process_frame
-	_check(game._can_rescue(), "rescue offered with a bomb in stock")
 	var panel: GameOverPanel = game.overlay
-	panel.keep_playing_pressed.emit()
-	await tree.process_frame
-	_check(game.rescue_mode and game.overlay == null and game.banner_key == "RESCUE", "rescue mode started")
+	var has_keep := false
+	for c in panel.box.get_children():
+		if c is Button and c.text == Lang.t("KEEP_PLAYING"):
+			has_keep = true
+	_check(not has_keep, "Game Over does not offer Keep playing / rescue")
+	# Power-ups cannot be triggered after losing, and play-time does not charge on Game Over.
 	game._on_power_pressed("bomb")
-	_tap_board(game, Vector2i(1, 1)) # clears a 3x3 → the 3x3 piece fits
-	_check(not game.state.game_over and not game.rescue_mode, "bomb saved the game")
-	_check(game.banner_key == "", "rescue message gone")
+	_check(game.aim_mode == "", "power-up cannot be activated after Game Over")
+	game._update_powerup_charges(600.0)
+	_check(SaveData.powerup_count("undo") == 2, "play-time charge paused on Game Over")
 	game.queue_free()
 	await tree.process_frame
-	print("rescue: ok")
+
+	# 2) Active play-time charging updates buttons live and grants +1 when interval completes.
+	SaveData.powerups = {"hammer": 0, "bomb": 0, "shuffle": 0, "undo": 0}
+	SaveData.powerup_charge = Rewards.default_charge()
+	var play := GameScreen.new()
+	tree.root.add_child(play)
+	await tree.process_frame
+	play._update_powerup_charges(300.0) # 5 min
+	var undo_btn: PowerupButton = play.power_buttons["undo"]
+	_check(absf(undo_btn.charge_ratio - 0.5) < 0.02 and undo_btn.seconds_left >= 298 and undo_btn.seconds_left <= 300,
+		"undo button shows live ~50%% progress and ~5:00 timer (got ratio=%.3f left=%d)" % [undo_btn.charge_ratio, undo_btn.seconds_left])
+	play._update_powerup_charges(300.0) # +5 min = 10 min -> +1 undo
+	_check(SaveData.powerup_count("undo") == 1 and undo_btn.count == 1,
+		"completing 10 min of play grants +1 undo and updates button")
+	play._update_powerup_charges(1200.0) # +20 min = 30 min -> bomb earned too
+	_check(SaveData.powerup_count("bomb") == 1 and SaveData.powerup_count("hammer") == 1
+		and SaveData.powerup_count("shuffle") == 2,
+		"30 min active play grants shuffle, hammer, and bomb by interval")
+	play.queue_free()
+	await tree.process_frame
+	print("no-rescue & play-time charge: ok")
 
 
 func _test_gifts() -> void:

@@ -1,14 +1,30 @@
 # Bloxo — Changelog
 
-Concise history of completed releases and milestones.
+Chronological log of all completed releases, features, and visual updates.
+
+---
+
+## 2026-12-28 — v1.2.0 (versionCode 6)
+- **Active Play-Time Power-Up Charging:**
+  - Power-ups now charge automatically based on active in-game play time, scaled by importance: **Undo** (`10 min`), **Shuffle** (`15 min`), **Hammer** (`20 min`), **Bomb** (`30 min`).
+  - Charge progress persists across sessions in `SaveData.powerup_charge` (`user://save.json`) and pauses automatically during Pause, Tutorial, overlays, and Game Over.
+  - Earning `+1` plays a celebratory chime, flashes the power-up button gold, and shows a `+1 <PowerUp>` pop-up.
+- **Redesigned Power-Up Visuals:**
+  - Upgraded `PowerupButton` with distinct jewel colors per power-up, 3D beveled cards, golden count badges, a live animated charging progress bar, and a real-time `MM:SS` countdown timer (or `MAX` at cap `9`).
+  - Upgraded `PowerupIcon` on the Menu and Gift panels with jeweled circular medallions and shaded multi-tone icons.
+- **Strict Game Over (No Post-Loss Rescue):**
+  - Removed the "Keep playing" / rescue option from `GameOverPanel` and `GameScreen`. Once no moves remain, the game ends immediately and power-ups can no longer be used after losing.
+- **Tests & Docs:**
+  - Added unit and integration tests for play-time charging intervals, carry-over remainders, `MAX_EACH` cap, live button timers, and no-rescue Game Over (`604 passed, 0 failed` + `smoke_test` + `features_test` + `click_theme_test`).
+  - Expanded `docs/PROJECT.md` and `docs/CHANGELOG.md` with full architecture, power-up mechanics, and mandatory build/test/push workflow rules.
+  - Rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
 
 ## 2026-12-28 — v1.1.0 (versionCode 5)
 - Removed legacy themes (`neon`, `candy`, `nature`) and their unused music tracks (`music_neon/candy/nature.wav`), keeping a single vibrant Cosmic Jewel theme (`gems`).
-- Upgraded `CellPainter` to 3D faceted octagonal jewels with bright highlights, bevels, and star sparkles, paired with a cosmic royal-purple animated background.
-- Replaced splash loader and menu logo with new high-res crowned golden jewel artwork (`splash_bg.png`, `logo.png`) and updated all app/store icons.
-- Removed theme switcher from Settings and fixed RTL logo centering and button contrast.
+- Upgraded `CellPainter` to 3D faceted octagonal jewels with 8 directional bevel facets, refracted inner crystal tables, and star sparkle glints, paired with an animated cosmic royal-purple galaxy background.
+- Replaced splash loader and menu logo with new high-res crowned golden jewel artwork (`splash_bg.png`, `logo.png`) and updated all app/store icons and feature graphics.
+- Removed the theme switcher from Settings and fixed RTL logo centering and button contrast.
 - Set up developer site repo (`abdelrhmn-ismail.github.io`) with AdMob `app-ads.txt` and `mob-apps/bloxo/privacy-policy.html`, and linked it in Google Play Store settings.
-- Built fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
 
 ## 2026-12-16 — Google Play Production Launch
 - Approved for Google Play Production access after completing the 14-day closed test; published `1.0.1` (code 4) to 100% rollout worldwide.
@@ -23,4 +39,4 @@ Concise history of completed releases and milestones.
 - Added atomic temp-file save swaps (`autoload/save_data.gd`) and Play Store release kit (`store/`, `docs/privacy-policy.html`).
 
 ## 2026-11-12 to 2026-11-15 — Core Game Build
-- Built 9×9 block puzzle engine, scoring, combos, tutorial, idle hints, power-ups (hammer, bomb, shuffle, undo), daily/hourly gifts, 6-language localization with Arabic RTL, cached cell rendering, and release export script (`tools/export_release.sh`).
+- Built 9×9 block puzzle engine, scoring, combos, tutorial, idle hints, power-ups (hammer, bomb, shuffle, undo), daily/hourly gifts, 6-language localization with Arabic RTL, cached cell rendering, and signed release export script (`tools/export_release.sh`).
