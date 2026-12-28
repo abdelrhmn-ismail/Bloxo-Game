@@ -15,6 +15,8 @@ static var base_size := 128.0
 static var _styles := {}
 static var _empty_style: StyleBoxFlat
 static var _empty_sig: Array = []
+static var _gem_tex: Dictionary = {}
+static var _gem_tex_loaded := false
 
 
 ## Called when the board cell size changes (new screen size).
@@ -24,14 +26,33 @@ static func set_base_size(size: float) -> void:
 		_styles.clear()
 
 
-static func draw_cell(ci: CanvasItem, rect: Rect2, color: Color, alpha: float = 1.0) -> void:
-	var a := snappedf(clampf(alpha, 0.0, 1.0), 0.05)
-	if a <= 0.0 or rect.size.x <= 0.0:
+static func _ensure_gem_textures() -> void:
+	if _gem_tex_loaded:
 		return
+	_gem_tex_loaded = true
+	for idx in Palette.piece_colors.size():
+		var path := "res://assets/images/gems/gem_%d.webp" % idx
+		if ResourceLoader.exists(path):
+			var tex = load(path)
+			if tex is Texture2D:
+				_gem_tex[Palette.piece_colors[idx].to_rgba32()] = tex
+
+
+static func draw_cell(ci: CanvasItem, rect: Rect2, color: Color, alpha: float = 1.0, flash: float = 0.0) -> void:
+	var a := clampf(alpha, 0.0, 1.0)
+	if a <= 0.01 or rect.size.x <= 0.0:
+		return
+	_ensure_gem_textures()
+	var tex: Texture2D = _gem_tex.get(color.to_rgba32())
+	if tex != null:
+		var m := 1.0 + maxf(0.0, flash)
+		ci.draw_texture_rect(tex, rect.grow(rect.size.x * 0.125), false, Color(m, m, m, a))
+		return
+	var sa := snappedf(a, 0.05)
 	var k := rect.size.x / base_size
 	var local := Rect2(Vector2.ZERO, rect.size / k)
 	ci.draw_set_transform(rect.position, 0.0, Vector2(k, k))
-	_gem(ci, local, color, a)
+	draw_gem_vector(ci, local, color.lightened(clampf(flash, 0.0, 1.0)) if flash > 0.01 else color, sa)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -55,7 +76,7 @@ static func _key(kind: int, color: Color, a: float, w: float) -> int:
 
 # --- faceted 3D jewel style -------------------------------------------------
 
-static func _gem(ci: CanvasItem, rect: Rect2, color: Color, a: float) -> void:
+static func draw_gem_vector(ci: CanvasItem, rect: Rect2, color: Color, a: float) -> void:
 	var w := rect.size.x
 	var h := rect.size.y
 

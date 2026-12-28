@@ -14,11 +14,15 @@ var charge_ratio := 0.0
 var seconds_left := 0
 var _flash := 0.0
 var _base_color := Color.BLUE
+var _pill_ready: StyleBoxFlat
+var _pill_dim: StyleBoxFlat
 
 
 func _init(power_kind: String = "") -> void:
 	kind = power_kind
 	_base_color = PowerupIcon.color_for(kind)
+	_pill_ready = _make_pill(Color(Palette.accent, 0.75))
+	_pill_dim = _make_pill(Color(_base_color, 0.75))
 	custom_minimum_size = Vector2(204, 184)
 	size = Vector2(204, 184)
 	focus_mode = Control.FOCUS_NONE
@@ -110,16 +114,7 @@ func _draw() -> void:
 	var pill_w := 118.0
 	var pill_h := 32.0
 	var pill_rect := Rect2(Vector2(center.x - pill_w * 0.5, center.y + orb_r - 4.0), Vector2(pill_w, pill_h))
-	var pill := StyleBoxFlat.new()
-	pill.bg_color = Color("#18073DF0")
-	pill.set_corner_radius_all(16)
-	pill.set_border_width_all(2)
-	pill.border_color = Color(Palette.accent if ready else _base_color, 0.75)
-	pill.shadow_color = Color(0, 0, 0, 0.45)
-	pill.shadow_size = 5
-	pill.shadow_offset = Vector2(0, 2)
-	pill.anti_aliasing = true
-	draw_style_box(pill, pill_rect)
+	draw_style_box(_pill_ready if ready else _pill_dim, pill_rect)
 	var text_pos := Vector2(pill_rect.position.x, pill_rect.position.y + 24)
 	draw_string_outline(num_font, text_pos, timer_text, HORIZONTAL_ALIGNMENT_CENTER, pill_w, 23, 4, Palette.outline)
 	draw_string(num_font, text_pos, timer_text, HORIZONTAL_ALIGNMENT_CENTER, pill_w, 23, Color.WHITE)
@@ -128,3 +123,16 @@ func _draw() -> void:
 	if _flash > 0.01:
 		draw_circle(center, ring_r + 10.0, Color(Palette.accent, 0.42 * _flash))
 		draw_arc(center, ring_r + 6.0, 0.0, TAU, 48, Color(1.0, 0.96, 0.75, _flash), 6.0, true)
+
+
+func _make_pill(border_col: Color) -> StyleBoxFlat:
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Color("#18073DF0")
+	pill.set_corner_radius_all(16)
+	pill.set_border_width_all(2)
+	pill.border_color = border_col
+	pill.shadow_color = Color(0, 0, 0, 0.45)
+	pill.shadow_size = 5
+	pill.shadow_offset = Vector2(0, 2)
+	pill.anti_aliasing = true
+	return pill

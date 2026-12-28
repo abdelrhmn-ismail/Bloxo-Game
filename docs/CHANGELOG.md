@@ -4,6 +4,14 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-29 — v1.4.2 (versionCode 14)
+- **Major Android Performance & Smoothness Optimization:**
+  - **Pre-Baked 3D Jewel Textures (`effects/cell_painter.gd`, `assets/images/gems/gem_0..7.webp`):** Baked all 8 faceted 3D jewel colors into crisp `160×160` WebP sprites (~30 KB total), reducing every cell from 18 vector polygons/polylines + 16 heap allocations down to **1 single texture draw call** with zero allocations.
+  - **Single-Quad Cosmic Background (`scenes/background.gd`, `assets/images/cosmic_bg.webp`):** Baked the static royal-purple nebula gradient, 20 feathered halos, and orbital rings into one `540×960` WebP texture (9.5 KB) — eliminating 21× full-screen GPU overdraw every frame — and throttled lightweight star twinkles to 20 FPS.
+  - **Zero-Redraw Streak Aura & Score HUD (`scenes/game_screen.gd`):** Moved the pulsing combo-streak border aura and aim highlight to a dedicated lightweight `aura_layer` (reusing a single cached `StyleBoxFlat` at 25 FPS) so the 81-cell board no longer redraws every frame during streaks; stopped re-assigning `score_label.text` every frame when the score hasn't changed.
+  - **Lighter Clear Effects & Power-Up Buttons (`effects/clear_effect.gd`, `ui/powerup_button.gd`):** Eliminated `CellPainter` cache thrashing during clears and landing pulses via texture brighten modulate; replaced per-spark polygon allocations with fast rects; cached power-up timer pill `StyleBoxFlat` instances.
+- Added `tools/bake_assets.tscn` + `tools/bake_assets.gd`, verified all 4 test suites (`810 passed, 0 failed`), and rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.4.1 (versionCode 13)
 - **HUD Vertical Spacing Polish (`scenes/game_screen.gd`):**
   - Rebalanced vertical headroom above the 9×9 board (`board_origin.y`, `score_label`, `best_bar`, `near_best_label`, and `tutorial_label`) so the score digits, golden progress bar, motivational near-best message, and power-up banners never overlap or crowd the board border in both English and Arabic.

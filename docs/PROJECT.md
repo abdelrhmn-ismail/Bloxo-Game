@@ -8,7 +8,7 @@ Complete technical reference for human developers and AI agents working on **Blo
 - **Game Title:** Bloxo: Block Puzzle
 - **Android Package Name:** `com.abdelrhmnismail.bloxo`
 - **Publisher / Studio:** Povami Software (live on Google Play Production)
-- **Current Release:** `v1.4.1` (`version/code = 13`, Android `min_sdk = 24` / Android 7.0+)
+- **Current Release:** `v1.4.2` (`version/code = 14`, Android `min_sdk = 24` / Android 7.0+)
 - **Product Mode:** **100% Solo Offline** — single-player experience only (no leaderboards, no multiplayer, no other players shown)
 - **Engine:** Godot `4.7.2-stable` (GDScript, Mobile renderer, `1080×1920` portrait viewport with `canvas_items` + `expand`)
 - **Local Godot Binary:** `../Games Tools/Godot_v4.7.2-stable_linux.x86_64`

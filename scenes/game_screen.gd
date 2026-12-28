@@ -93,6 +93,10 @@ var board_style: StyleBoxFlat
 ## Drawing is split in two layers so dragging a piece only redraws the
 ## piece, not the whole board (the board is the expensive part).
 var board_layer: DrawLayer
+var aura_layer: DrawLayer
+var _aura_style: StyleBoxFlat
+var _aura_accum := 0.0
+var _last_shown_score := -1
 var top_layer: DrawLayer
 var _last_board_key: Array = []
 var _last_top_key: Array = []
@@ -134,10 +138,13 @@ func _ready() -> void:
 		_play_demo_moves(demo_moves)
 	displayed_score = float(state.score)
 	best_at_start = SaveData.best_score
-	# Same drawing order as before: board, then pieces, then effects.
+	# Same drawing order as before: board, aura/aim overlay, pieces, then effects.
 	board_layer = DrawLayer.new()
 	board_layer.painter = _paint_board
 	add_child(board_layer)
+	aura_layer = DrawLayer.new()
+	aura_layer.painter = _paint_aura
+	add_child(aura_layer)
 	top_layer = DrawLayer.new()
 	top_layer.painter = _paint_top
 	add_child(top_layer)
@@ -193,7 +200,10 @@ func _play_demo_moves(count: int) -> void:
 
 
 func _process(delta: float) -> void:
-	score_label.text = str(roundi(displayed_score))
+	var shown := roundi(displayed_score)
+	if shown != _last_shown_score:
+		_last_shown_score = shown
+		score_label.text = str(shown)
 	if state.score != _last_progress_score:
 		_last_progress_score = state.score
 		_update_best_progress()
@@ -202,9 +212,16 @@ func _process(delta: float) -> void:
 	# Redraw a layer only when something it shows has changed; otherwise
 	# it keeps showing exactly the same picture.
 	var board_key := _board_key()
-	if aim_mode != "" or state.streak >= 2 or board_key != _last_board_key:
+	if board_key != _last_board_key:
 		_last_board_key = board_key
 		board_layer.queue_redraw()
+		aura_layer.queue_redraw()
+	elif aim_mode != "" or state.streak >= 2:
+		# Lightweight aura/aim pulse at ~25 FPS without redrawing the 81-cell board.
+		_aura_accum += delta
+		if _aura_accum >= 0.04:
+			_aura_accum = fmod(_aura_accum, 0.04)
+			aura_layer.queue_redraw()
 	var top_key := _top_key()
 	if _guide_visible() or top_key != _last_top_key:
 		_last_top_key = top_key
@@ -393,9 +410,29 @@ func _board_center() -> Vector2:
 # Drawing
 # =====================================================================
 
-## Board layer: the board, its blocks, the landing shadow, hammer/bomb aim.
+## Board layer: the board, its blocks, and the landing shadow.
 func _paint_board(ci: CanvasItem) -> void:
 	_draw_board(ci)
+
+
+## Lightweight animated overlay above the board: combo streak glow & hammer/bomb aim.
+func _paint_aura(ci: CanvasItem) -> void:
+	if state.streak >= 2:
+		var board_px := cell_size * Board.SIZE
+		var pad := cell_size * 0.14
+		var board_rect := Rect2(board_origin - Vector2(pad, pad), Vector2.ONE * (board_px + pad * 2))
+		var pulse_t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 160.0)
+		var hot := Color("#FFD000").lerp(Color("#FF4D00"), clampf(float(state.streak - 2) / 3.0, 0.0, 1.0))
+		if _aura_style == null:
+			_aura_style = StyleBoxFlat.new()
+			_aura_style.bg_color = Color(0, 0, 0, 0)
+			_aura_style.anti_aliasing = true
+		_aura_style.set_corner_radius_all(int(cell_size * 0.3))
+		_aura_style.set_border_width_all(maxi(4, int(cell_size * 0.06)))
+		_aura_style.border_color = Color(hot, 0.72 + 0.28 * pulse_t)
+		_aura_style.shadow_color = Color(hot, 0.55 + 0.3 * pulse_t)
+		_aura_style.shadow_size = int(cell_size * (0.28 + 0.14 * pulse_t))
+		ci.draw_style_box(_aura_style, board_rect)
 	if aim_mode != "":
 		_draw_aim(ci)
 
@@ -418,20 +455,6 @@ func _draw_board(ci: CanvasItem) -> void:
 	var board_rect := Rect2(board_origin - Vector2(pad, pad), Vector2.ONE * (board_px + pad * 2))
 	ci.draw_style_box(board_style, board_rect)
 
-	# Fiery / golden pulsing outer aura on the board edge during a combo streak.
-	if state.streak >= 2:
-		var pulse_t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 160.0)
-		var hot := Color("#FFD000").lerp(Color("#FF4D00"), clampf(float(state.streak - 2) / 3.0, 0.0, 1.0))
-		var aura := StyleBoxFlat.new()
-		aura.bg_color = Color(0, 0, 0, 0)
-		aura.set_corner_radius_all(int(cell_size * 0.3))
-		aura.set_border_width_all(maxi(4, int(cell_size * 0.06)))
-		aura.border_color = Color(hot, 0.72 + 0.28 * pulse_t)
-		aura.shadow_color = Color(hot, 0.55 + 0.3 * pulse_t)
-		aura.shadow_size = int(cell_size * (0.28 + 0.14 * pulse_t))
-		aura.anti_aliasing = true
-		ci.draw_style_box(aura, board_rect)
-
 	# Cells in lines that would be cleared take the dragged piece's color.
 	var lit := {}
 	var drag_color := Color.WHITE
@@ -452,11 +475,12 @@ func _draw_board(ci: CanvasItem) -> void:
 				CellPainter.draw_empty(ci, rect)
 				continue
 			var color: Color = Palette.piece_colors[v]
+			var flash := 0.0
 			if lit.has(Vector2i(col, row)):
 				color = drag_color
 			elif pulse > 0.0 and pulse_cells.has(Vector2i(col, row)):
-				color = color.lightened(0.45 * pulse)
-			CellPainter.draw_cell(ci, rect, color)
+				flash = 0.45 * pulse
+			CellPainter.draw_cell(ci, rect, color, 1.0, flash)
 			if state.board.is_bonus(col, row):
 				_draw_bonus_badge(ci, rect)
 
