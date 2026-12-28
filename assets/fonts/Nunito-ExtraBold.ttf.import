@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://21hwr7q22xrt"
-path="res://.godot/imported/RussoOne-Regular.ttf-6dfa1e4f3354d5ba40d0775191309a1f.fontdata"
+uid="uid://d2qv8kuvkof84"
+path="res://.godot/imported/Nunito-ExtraBold.ttf-594753cc93381d41429b036c2db26ee9.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/RussoOne-Regular.ttf"
-dest_files=["res://.godot/imported/RussoOne-Regular.ttf-6dfa1e4f3354d5ba40d0775191309a1f.fontdata"]
+source_file="res://assets/fonts/Nunito-ExtraBold.ttf"
+dest_files=["res://.godot/imported/Nunito-ExtraBold.ttf-594753cc93381d41429b036c2db26ee9.fontdata"]
 
 [params]
 

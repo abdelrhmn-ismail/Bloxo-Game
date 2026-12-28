@@ -4,6 +4,15 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-28 — v1.3.0 (versionCode 9)
+- **Circular Jewel Power-Up Orbs & Radial Progress Rings:**
+  - Replaced rectangular power-up boxes with sleek **circular jewel orbs** (`ui/powerup_button.gd`) wrapped by a smooth glowing golden radial progress ring sweeping clockwise from 12 o'clock, a golden top-right count badge, and a clean pill countdown timer at the bottom.
+  - Added 4 cohesive 3D glossy jewel power-up icon sprites (`assets/images/power_undo/shuffle/bomb/hammer.webp`) used across both the in-game power-up bar and the Menu/Gift medallions (`ui/powerup_icon.gd`).
+  - Styled the Menu Settings gear button in matching royal jewel purple.
+- **Unified Typography (`Nunito` + `Cairo`):**
+  - Replaced `Audiowide`, `RussoOne`, and `Tajawal` across the entire game with **`Nunito-ExtraBold.ttf`** (English, French, German, Spanish, Italian, and numbers) and **`Cairo-Bold.ttf`** (Arabic).
+  - Removed unused legacy font files and rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.2.2 (versionCode 8)
 - Replaced text labels on Settings audio/haptics toggles (`Sound`, `Music`, `Vibration`) with clean vector icon-only buttons (`IconButton` + `PowerupIcon.draw_icon`), showing a dimmed state with a red diagonal slash when muted.
 - Rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.

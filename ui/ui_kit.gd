@@ -6,7 +6,7 @@ extends RefCounted
 ## Numbers use Russo One instead: Audiowide draws 0 with a slash, so a
 ## score of 0 looked like a "forbidden" sign.
 
-const NUMBER_FONT := "res://assets/fonts/RussoOne-Regular.ttf"
+const NUMBER_FONT := "res://assets/fonts/Nunito-ExtraBold.ttf"
 
 static var _last_action_ms := -100000
 static var _number_font: Font

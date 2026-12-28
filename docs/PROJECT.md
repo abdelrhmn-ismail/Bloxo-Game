@@ -8,7 +8,7 @@ Complete technical reference for human developers and AI agents working on **Blo
 - **Game Title:** Bloxo: Block Puzzle
 - **Android Package Name:** `com.abdelrhmnismail.bloxo`
 - **Publisher / Studio:** Povami Software (live on Google Play Production)
-- **Current Release:** `v1.2.2` (`version/code = 8`, Android `min_sdk = 24` / Android 7.0+)
+- **Current Release:** `v1.3.0` (`version/code = 9`, Android `min_sdk = 24` / Android 7.0+)
 - **Engine:** Godot `4.7.2-stable` (GDScript, Mobile renderer, `1080×1920` portrait viewport with `canvas_items` + `expand`)
 - **Local Godot Binary:** `../Games Tools/Godot_v4.7.2-stable_linux.x86_64`
 - **Developer Site & AdMob Repo:** `../abdelrhmn-ismail.github.io`
@@ -23,7 +23,7 @@ Bloxo uses a **single unified Cosmic Jewel theme** (`id = "gems"` in `logic/them
 - **3D Faceted Jewels (`effects/cell_painter.gd`):** Every placed block and tray piece is rendered as a chamfered octagonal gemstone with 8 directional light/shadow bevel facets, a refracted inner crystal table, glossy sheen band, crisp rim highlights, and a 4-point star sparkle glint. All cells are cached at one base size (`base_size`) and scaled with `draw_set_transform` for smooth mobile performance.
 - **Splash Loader (`scenes/splash_screen.gd`):** Full-screen compressed `assets/images/splash_bg.webp` (with lightweight `assets/images/boot_splash.png` for Godot's native PNG boot splash) plus a localized tagline and an animated golden `ProgressBar` (tap anywhere to skip).
 - **Menu Logo (`ui/neon_logo.gd`):** Displays the transparent compressed crowned golden jewel emblem (`assets/images/logo.webp`) with a pop-in intro and gentle floating animation, forced LTR so it stays centered under RTL Arabic.
-- **Localization (`autoload/lang.gd` + `logic/strings.gd`):** 6 languages (`en`, `fr`, `de`, `es`, `it`, `ar`) with full RTL layout mirroring for Arabic (`Tajawal-Bold.ttf` fallback font; `RussoOne-Regular.ttf` for numbers; `Audiowide-Regular.ttf` default UI font).
+- **Localization & Typography (`autoload/lang.gd` + `logic/strings.gd`):** 6 languages (`en`, `fr`, `de`, `es`, `it`, `ar`) with full RTL layout mirroring for Arabic. Unified typography uses **`Nunito-ExtraBold.ttf`** for all Latin scripts & numbers and **`Cairo-Bold.ttf`** for Arabic fallback across the entire game.
 
 ---
 
@@ -43,7 +43,7 @@ Bloxo uses a **single unified Cosmic Jewel theme** (`id = "gems"` in `logic/them
     | Hammer | `hammer` | Breaks any 1 selected block on the board | Amber (`#FF7A00`) | **20 min (`1200s`)** |
     | Bomb | `bomb` | Clears a 3×3 area around the tapped cell | Ruby (`#FF2352`) | **30 min (`1800s`)** |
   - **Active Play-Time Charging:** Every power-up charges independently and simultaneously *only while actively playing* on `GameScreen` (charging pauses during overlays, Pause, Tutorial, and Game Over). Progress is saved persistently in `SaveData.powerup_charge` (saved immediately on earning `+1` or every 15s of play).
-  - **Live Visual Feedback:** Each in-game `PowerupButton` displays its jewel icon, golden count badge (`0–9`), a live golden progress bar along the bottom, and a live `MM:SS` countdown timer (or `MAX` at cap). Earning `+1` plays a chime, flashes the button gold, and spawns a `+1 <Name>` pop-up.
+  - **Live Visual Feedback:** Each in-game `PowerupButton` is a **circular jewel orb** containing a high-gloss 3D WebP icon sprite (`power_undo/shuffle/bomb/hammer.webp`), wrapped by a **smooth glowing golden radial progress ring** sweeping clockwise from 12 o'clock, a golden count badge (`0–9`) at top-right, and a clean dark-purple pill countdown timer (`MM:SS` or `MAX`) at the bottom. Earning `+1` plays a chime, flashes the orb gold, and spawns a `+1 <Name>` pop-up.
   - **Menu Gifts:** Daily gift (once per local calendar day) and hourly random free gift (`HOURLY_SECONDS = 3600`) on `MenuScreen`.
 
 ---

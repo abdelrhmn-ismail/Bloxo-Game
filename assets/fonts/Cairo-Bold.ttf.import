@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bn627ptty8mvl"
-path="res://.godot/imported/Tajawal-Bold.ttf-abff43b51256a94dd28bd507b425fe79.fontdata"
+uid="uid://bgkums1cq2i4l"
+path="res://.godot/imported/Cairo-Bold.ttf-458377e5fee20a8eebf8ad491f165e9f.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Tajawal-Bold.ttf"
-dest_files=["res://.godot/imported/Tajawal-Bold.ttf-abff43b51256a94dd28bd507b425fe79.fontdata"]
+source_file="res://assets/fonts/Cairo-Bold.ttf"
+dest_files=["res://.godot/imported/Cairo-Bold.ttf-458377e5fee20a8eebf8ad491f165e9f.fontdata"]
 
 [params]
 

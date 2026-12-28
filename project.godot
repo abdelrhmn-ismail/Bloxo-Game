@@ -47,7 +47,7 @@ window/handheld/orientation=1
 
 [gui]
 
-theme/custom_font="res://assets/fonts/Audiowide-Regular.ttf"
+theme/custom_font="res://assets/fonts/Nunito-ExtraBold.ttf"
 
 [input_devices]
 

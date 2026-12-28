@@ -60,7 +60,7 @@ func _ready() -> void:
 
 	# Everything else (sound, theme, language, hints, how to play) lives
 	# in Settings, behind the gear in the top corner.
-	var gear := IconButton.new("gear", 130.0, Palette.text_dim)
+	var gear := IconButton.new("gear", 130.0, Color("#6C35DE"))
 	gear.pressed.connect(open_settings)
 	add_child(gear)
 	var insets := UIKit.safe_insets(get_viewport())

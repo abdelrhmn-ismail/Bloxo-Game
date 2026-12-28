@@ -5,8 +5,8 @@ extends Node
 
 signal language_changed
 
-const ARABIC_FONT := "res://assets/fonts/Tajawal-Bold.ttf"
-const MAIN_FONT := "res://assets/fonts/Audiowide-Regular.ttf"
+const ARABIC_FONT := "res://assets/fonts/Cairo-Bold.ttf"
+const MAIN_FONT := "res://assets/fonts/Nunito-ExtraBold.ttf"
 
 var code := "en"
 

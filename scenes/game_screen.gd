@@ -39,7 +39,7 @@ var idle_time := 0.0
 var aim_mode := "" # "hammer" / "bomb" while waiting for a tap on the board
 var undo_snapshot := {} # game before the last move (for Undo)
 var power_buttons := {} # kind -> PowerupButton
-const POWER_BAR_HEIGHT := 180.0
+const POWER_BAR_HEIGHT := 204.0
 
 # --- layout (recomputed when the screen size changes) ---
 var view_size := Vector2.ZERO
@@ -332,7 +332,7 @@ func _layout() -> void:
 
 	var bar_gap := 24.0
 	var btn_w := 204.0
-	var btn_h := 152.0
+	var btn_h := 184.0
 	var bar_w := Rewards.KINDS.size() * btn_w + (Rewards.KINDS.size() - 1) * bar_gap
 	var bar_x := (view_size.x - bar_w) * 0.5
 	var order: Array = Rewards.KINDS.duplicate()
@@ -341,7 +341,7 @@ func _layout() -> void:
 	for i in order.size():
 		var b: PowerupButton = power_buttons[order[i]]
 		b.size = Vector2(btn_w, btn_h)
-		b.position = Vector2(bar_x + i * (btn_w + bar_gap), screen_bottom - POWER_BAR_HEIGHT + 12)
+		b.position = Vector2(bar_x + i * (btn_w + bar_gap), screen_bottom - POWER_BAR_HEIGHT + 8)
 
 	best_label.size = Vector2(view_size.x * 0.6, 130)
 	if Lang.is_rtl():
