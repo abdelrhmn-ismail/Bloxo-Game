@@ -4,6 +4,18 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-28 — v1.4.0 (versionCode 12)
+- **Daily Challenge, Calendar, Streak & Daily Missions (`logic/daily.gd`, `ui/daily_panel.gd`):**
+  - Added a 100% offline deterministic **Daily Challenge** with a unique pre-filled jewel board and target score every day, monthly completion calendar, **Daily Streak** tracking, and `+1` power-up reward on completion.
+  - Added **3 Daily Missions** per day with live progress tracking and claimable `+1` power-up rewards.
+- **Special `x2` Bonus Gems (`logic/board.gd`, `logic/game_state.gd`, `scenes/game_screen.gd`):**
+  - Placed jewels can become radiant golden `x2` Bonus Gems (persisted across saves); clearing a line containing one doubles clear points (`×2`) with a golden `x2 BONUS!` pop-up.
+- **Player Ranks & Lifetime Stats (`ui/stats_panel.gd`, `autoload/save_data.gd`):**
+  - Added 5 lifetime ranks (`Bronze`, `Silver`, `Gold`, `Diamond`, `Jewel King`) displayed on the Menu and in a dedicated **Stats** modal (trophy icon button) with progress bar and lifetime counters.
+- **Fresh Play Store Screenshots (`store/screenshots/`):**
+  - Regenerated all 8 `1080×1920` Google Play screenshots showcasing the new Cosmic Jewel theme, `x2` Bonus Gems, circular power-up orbs, Daily Challenge, Stats, and Settings.
+- Added unit tests (`810 passed, 0 failed`) and rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.3.2 (versionCode 11)
 - Set **English (`en`)** as the default language on first launch (`autoload/lang.gd`); players can still switch to any of the 6 languages in Settings.
 - Improved vertical spacing between the score, near-best progress bar, motivational message, and board top edge (`scenes/game_screen.gd`).

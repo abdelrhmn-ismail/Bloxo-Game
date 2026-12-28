@@ -11,6 +11,9 @@ const MAX_DIFFICULTY_SCORE := 10000.0
 ## Board size of saves made before the board became 9x9.
 const OLD_BOARD_SIZE := 8
 
+## Max simultaneous x2 Bonus Gems on the board.
+const MAX_BONUS_GEMS := 2
+
 var board := Board.new()
 var generator: PieceGenerator
 var tray: Array = [] # each entry: piece Dictionary or null (already used)
@@ -18,11 +21,35 @@ var score := 0
 var streak := 0
 var moves_since_clear := 0
 var game_over := false
+var _bonus_rng := RandomNumberGenerator.new()
 
 
 func _init(seed_value: int = -1) -> void:
 	generator = PieceGenerator.new(seed_value)
+	if seed_value >= 0:
+		_bonus_rng.seed = seed_value + 99
+	else:
+		_bonus_rng.randomize()
 	new_game()
+
+
+## Initializes a deterministic Daily Challenge board with pre-filled jewels.
+func setup_daily(challenge: Dictionary) -> void:
+	generator = PieceGenerator.new(int(challenge["seed"]))
+	_bonus_rng.seed = int(challenge["seed"]) + 99
+	board.reset()
+	score = 0
+	streak = 0
+	moves_since_clear = 0
+	game_over = false
+	for item in challenge["preset_cells"]:
+		var p: Vector2i = item["pos"]
+		board.set_cell(p.x, p.y, int(item["color"]))
+	# Put one x2 Bonus Gem on a preset jewel to make the Daily Challenge extra exciting.
+	if not challenge["preset_cells"].is_empty():
+		var bp: Vector2i = challenge["preset_cells"][0]["pos"]
+		board.set_bonus(bp.x, bp.y, true)
+	refill_tray()
 
 
 func new_game() -> void:
@@ -86,8 +113,12 @@ func to_dict() -> Dictionary:
 		for p in piece["shape"]:
 			cells.append([p.x, p.y])
 		tray_data.append({"shape": cells, "color": piece["color"]})
+	var bonus_list := []
+	for p in board.bonus_cells:
+		bonus_list.append([p.x, p.y])
 	return {
 		"cells": Array(board.cells.duplicate()), # a real copy, not a link to the live board
+		"bonus_cells": bonus_list,
 		"tray": tray_data,
 		"score": score,
 		"streak": streak,
@@ -127,8 +158,14 @@ func from_dict(data: Dictionary) -> bool:
 		var color := clampi(int(item.get("color", 0)), 0, PieceGenerator.COLOR_COUNT - 1)
 		new_tray.append({"shape": shape, "color": color})
 
+	board.bonus_cells.clear()
 	for i in cells.size():
 		board.cells[i] = clampi(int(cells[i]), Board.EMPTY, PieceGenerator.COLOR_COUNT - 1)
+	var saved_bonus = data.get("bonus_cells", [])
+	if typeof(saved_bonus) == TYPE_ARRAY:
+		for pair in saved_bonus:
+			if typeof(pair) == TYPE_ARRAY and pair.size() == 2:
+				board.set_bonus(int(pair[0]), int(pair[1]), true)
 	tray = new_tray
 	score = int(data.get("score", 0))
 	streak = int(data.get("streak", 0))
@@ -152,6 +189,10 @@ func try_place(slot: int, col: int, row: int) -> Dictionary:
 	var lines := board.find_full_lines()
 	var line_count: int = lines["rows"].size() + lines["cols"].size()
 	var cleared := board.clear_lines(lines)
+	var bonus_x2 := false
+	for item in cleared:
+		if item.get("bonus", false):
+			bonus_x2 = true
 
 	if line_count > 0:
 		streak += 1
@@ -160,9 +201,16 @@ func try_place(slot: int, col: int, row: int) -> Dictionary:
 		moves_since_clear += 1
 		if moves_since_clear >= MOVES_TO_KEEP_COMBO:
 			streak = 0
+		# Occasionally bless one newly placed jewel as a radiant x2 Bonus Gem.
+		if board.bonus_cells.size() < MAX_BONUS_GEMS and _bonus_rng.randf() < 0.14:
+			var p: Vector2i = piece["shape"][_bonus_rng.randi_range(0, piece["shape"].size() - 1)]
+			board.set_bonus(col + p.x, row + p.y, true)
 
 	var points := Scoring.place_points(piece["shape"].size())
-	points += Scoring.clear_points(cleared.size(), line_count, streak)
+	var clear_pts := Scoring.clear_points(cleared.size(), line_count, streak)
+	if bonus_x2:
+		clear_pts *= 2
+	points += clear_pts
 	var board_cleared := line_count > 0 and board.is_empty()
 	if board_cleared:
 		points += Scoring.BOARD_CLEAR_BONUS
@@ -183,6 +231,7 @@ func try_place(slot: int, col: int, row: int) -> Dictionary:
 		"lines": lines,
 		"line_count": line_count,
 		"cleared": cleared,
+		"bonus_x2": bonus_x2,
 		"points": points,
 		"streak": streak,
 		"board_cleared": board_cleared,

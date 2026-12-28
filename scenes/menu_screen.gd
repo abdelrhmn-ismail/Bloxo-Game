@@ -6,12 +6,15 @@ extends Control
 
 ## resume = true when the player picked "Continue".
 signal play_pressed(resume: bool)
+signal daily_play_pressed
 signal how_to_play_pressed
 
 var inventory_icons := {} # kind -> PowerupIcon
 var gift_button: Button
 var settings_panel: SettingsPanel
 var settings_open := false
+var daily_panel: DailyPanel
+var stats_panel: StatsPanel
 var exit_panel: OverlayPanel # "Leave the game?" (Android Back on the menu)
 
 
@@ -27,15 +30,17 @@ func _ready() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(box)
 
-	var logo := NeonLogo.new(660.0)
+	var logo := NeonLogo.new(600.0)
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(logo)
 	logo.play_intro(0.55)
-	box.add_child(UIKit.label(Lang.t("BLOCK_PUZZLE"), 42, Palette.text_dim))
-	box.add_child(UIKit.number_label("%s  %d" % [Lang.t("BEST"), SaveData.best_score], 56, Palette.accent))
+	box.add_child(UIKit.label(Lang.t("BLOCK_PUZZLE"), 38, Palette.text_dim))
+	var rank := Daily.rank_for_score(int(SaveData.stats.get("total_score", 0)))
+	box.add_child(UIKit.number_label("%s  %d   •   %s" % [
+		Lang.t("BEST"), SaveData.best_score, Lang.t(rank["key"])], 44, Color(rank["color"])))
 
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 20)
+	spacer.custom_minimum_size = Vector2(0, 8)
 	box.add_child(spacer)
 
 	if SaveData.has_saved_game():
@@ -43,6 +48,14 @@ func _ready() -> void:
 		box.add_child(_big_button(Lang.t("NEW_GAME"), Palette.button, false))
 	else:
 		box.add_child(_big_button(Lang.t("PLAY"), Palette.button_primary, false))
+
+	# Daily Challenge & Missions button
+	var daily_title := Lang.t("DAILY_CHALLENGE")
+	if SaveData.has_claimable_mission():
+		daily_title += "  ★"
+	var daily_btn := _wide_button(daily_title, Color("#8E2BFF"))
+	daily_btn.pressed.connect(open_daily)
+	box.add_child(daily_btn)
 
 	# Power-ups you own + the hourly free gift.
 	var inventory := HBoxContainer.new()
@@ -63,9 +76,13 @@ func _ready() -> void:
 	var gear := IconButton.new("gear", 130.0, Color("#6C35DE"))
 	gear.pressed.connect(open_settings)
 	add_child(gear)
+	var trophy := IconButton.new("trophy", 130.0, Color("#D98A00"))
+	trophy.pressed.connect(open_stats)
+	add_child(trophy)
 	var insets := UIKit.safe_insets(get_viewport())
 	var view := get_viewport_rect().size
 	gear.position = Vector2(50 if Lang.is_rtl() else view.x - 180, 60 + insets.x)
+	trophy.position = Vector2(view.x - 180 if Lang.is_rtl() else 50, 60 + insets.x)
 
 	Audio.play_music()
 	if SaveData.daily_gift_ready():
@@ -116,6 +133,43 @@ func close_settings() -> void:
 	if settings_panel:
 		settings_panel.queue_free()
 		settings_panel = null
+
+
+func open_daily() -> void:
+	if daily_panel != null:
+		return
+	daily_panel = DailyPanel.new()
+	daily_panel.setup()
+	daily_panel.back_pressed.connect(close_daily)
+	daily_panel.play_daily_pressed.connect(func():
+		close_daily()
+		daily_play_pressed.emit())
+	daily_panel.mission_claimed.connect(func():
+		close_daily()
+		_refresh_gifts()
+		open_daily())
+	add_child(daily_panel)
+
+
+func close_daily() -> void:
+	if daily_panel:
+		daily_panel.queue_free()
+		daily_panel = null
+
+
+func open_stats() -> void:
+	if stats_panel != null:
+		return
+	stats_panel = StatsPanel.new()
+	stats_panel.setup()
+	stats_panel.back_pressed.connect(close_stats)
+	add_child(stats_panel)
+
+
+func close_stats() -> void:
+	if stats_panel:
+		stats_panel.queue_free()
+		stats_panel = null
 
 
 # --- gifts --------------------------------------------------------------------

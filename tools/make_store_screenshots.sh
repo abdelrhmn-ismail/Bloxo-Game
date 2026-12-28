@@ -28,10 +28,10 @@ shot() { # name theme screen score best
 
 shot 01-splash        gems   splash        0    2480
 shot 02-menu          gems   menu          0    2480
-shot 03-game-1        gems   game-demo     1260 2480
-shot 04-game-2        gems   game-demo     1730 2480
-shot 05-hint          gems   hint          530  2480
-shot 06-tutorial      gems   tutorial      0    2480
+shot 03-gameplay      gems   game-demo     2250 2480
+shot 04-daily         gems   daily         0    2480
+shot 05-stats         gems   stats         0    2480
+shot 06-hint          gems   hint          530  2480
 shot 07-settings      gems   settings      0    2480
 shot 08-game-over     gems   gameover      2715 2715
 echo "== Screenshots in store/screenshots/"

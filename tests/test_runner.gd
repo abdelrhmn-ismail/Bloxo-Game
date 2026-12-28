@@ -25,6 +25,7 @@ func _init() -> void:
 	test_random_games_keep_rules()
 	test_rewards()
 	test_powerup_playtime_charging()
+	test_daily_missions_ranks_and_bonus_gem()
 	test_powerups_on_state()
 	test_snapshot_is_a_copy()
 	test_old_8x8_save_is_migrated()
@@ -458,6 +459,47 @@ func test_powerup_playtime_charging() -> void:
 	check(inv["undo"] == Rewards.MAX_EACH, "undo capped at MAX_EACH")
 	check(Rewards.charge_ratio(inv, charge, "undo") == 1.0, "maxed power-up ratio is 1.0")
 	check(Rewards.charge_seconds_left(inv, charge, "undo") == 0, "maxed power-up seconds_left is 0")
+
+
+func test_daily_missions_ranks_and_bonus_gem() -> void:
+	# 1) Deterministic Daily Challenge: same date -> same board, no pre-filled full lines.
+	var c1 := Daily.challenge_for_date("2026-12-28")
+	var c2 := Daily.challenge_for_date("2026-12-28")
+	check(c1["seed"] == c2["seed"] and c1["target_score"] == c2["target_score"], "daily challenge is deterministic")
+	check(c1["preset_cells"].size() >= 10, "daily challenge has preset jewels")
+	var gs := GameState.new(1)
+	gs.setup_daily(c1)
+	var full := gs.board.find_full_lines()
+	check(full["rows"].is_empty() and full["cols"].is_empty(), "daily board starts with no full lines")
+	check(not gs.board.bonus_cells.is_empty(), "daily board starts with an x2 bonus gem")
+
+	# 2) Daily Streak calculation.
+	check(Daily.compute_streak(["2026-12-26", "2026-12-27", "2026-12-28"], "2026-12-28") == 3, "3-day streak ending today")
+	check(Daily.compute_streak(["2026-12-26", "2026-12-27"], "2026-12-28") == 2, "2-day streak active through yesterday")
+	check(Daily.compute_streak(["2026-12-20"], "2026-12-28") == 0, "broken streak resets to 0")
+
+	# 3) 3 distinct Daily Missions + Player Ranks.
+	var ms := Daily.missions_for_date("2026-12-28")
+	check(ms.size() == 3, "3 daily missions per day")
+	check(ms[0]["id"] != ms[1]["id"] and ms[1]["id"] != ms[2]["id"], "daily missions are distinct")
+	check(Daily.rank_for_score(0)["key"] == "RANK_BRONZE", "0 score -> Bronze")
+	check(Daily.rank_for_score(15000)["key"] == "RANK_GOLD", "15000 score -> Gold")
+	check(Daily.rank_for_score(120000)["key"] == "RANK_KING", "120000 score -> Jewel King")
+
+	# 4) x2 Bonus Gem doubles line-clear points and survives save/restore.
+	var g := GameState.new(5)
+	g.board.reset()
+	fill_row(g.board, 0, 8)
+	g.board.set_cell(0, 1, 2) # keep board non-empty so BOARD_CLEAR_BONUS doesn't fire
+	g.board.set_bonus(0, 0, true)
+	var snap := g.to_dict()
+	var g2 := GameState.new(6)
+	check(g2.from_dict(snap) and g2.board.is_bonus(0, 0), "x2 bonus gem persists across save/restore")
+	g2.tray[0] = {"shape": Shapes.parse("X"), "color": 1}
+	var res := g2.try_place(0, 8, 0)
+	var expected_pts := Scoring.place_points(1) + Scoring.clear_points(Board.SIZE, 1, 1) * 2
+	check(res["ok"] and res["bonus_x2"] and res["points"] == expected_pts,
+		"x2 bonus gem doubles clear points (got %d expected %d)" % [res["points"], expected_pts])
 
 
 func _any_clear(board: Board, shape: Array) -> bool:

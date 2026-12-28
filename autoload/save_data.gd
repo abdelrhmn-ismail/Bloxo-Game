@@ -26,6 +26,21 @@ var last_daily_date := ""
 var last_hourly_time := 0.0
 ## Snapshot from GameState.to_dict(), or {} when there is no game to resume.
 var saved_game := {}
+## Lifetime player statistics.
+var stats := {
+	"games_played": 0,
+	"lines_cleared": 0,
+	"best_combo": 0,
+	"total_score": 0,
+	"daily_wins": 0,
+	"best_daily_streak": 0,
+}
+## Completed Daily Challenge dates ("YYYY-MM-DD").
+var daily_completed_dates: Array[String] = []
+## Daily Missions tracking (reset each local day).
+var mission_date := ""
+var mission_progress := {"lines": 0, "combo": 0, "score": 0, "blocks": 0}
+var mission_claimed: Array[String] = []
 
 
 func _ready() -> void:
@@ -66,6 +81,28 @@ func load_data() -> void:
 	last_hourly_time = float(data.get("last_hourly_time", 0.0))
 	var game = data.get("saved_game", {})
 	saved_game = game if typeof(game) == TYPE_DICTIONARY else {}
+	var saved_stats = data.get("stats", {})
+	if typeof(saved_stats) == TYPE_DICTIONARY:
+		for k in stats.keys():
+			stats[k] = maxi(0, int(saved_stats.get(k, 0)))
+	daily_completed_dates.clear()
+	var saved_dates = data.get("daily_completed_dates", [])
+	if typeof(saved_dates) == TYPE_ARRAY:
+		for d in saved_dates:
+			var ds := str(d)
+			if ds != "" and not daily_completed_dates.has(ds):
+				daily_completed_dates.append(ds)
+	mission_date = str(data.get("mission_date", ""))
+	var saved_mp = data.get("mission_progress", {})
+	if typeof(saved_mp) == TYPE_DICTIONARY:
+		for k in mission_progress.keys():
+			mission_progress[k] = maxi(0, int(saved_mp.get(k, 0)))
+	mission_claimed.clear()
+	var saved_mc = data.get("mission_claimed", [])
+	if typeof(saved_mc) == TYPE_ARRAY:
+		for id in saved_mc:
+			mission_claimed.append(str(id))
+	ensure_today_missions()
 
 
 ## Writes to a temporary file first and then swaps it in, so if the phone
@@ -103,6 +140,11 @@ func _to_json() -> String:
 		"last_daily_date": last_daily_date,
 		"last_hourly_time": last_hourly_time,
 		"saved_game": saved_game,
+		"stats": stats,
+		"daily_completed_dates": daily_completed_dates,
+		"mission_date": mission_date,
+		"mission_progress": mission_progress,
+		"mission_claimed": mission_claimed,
 	})
 
 
@@ -171,3 +213,82 @@ func claim_hourly_gift() -> String:
 	last_hourly_time = Time.get_unix_time_from_system()
 	write()
 	return kind
+
+
+# --- daily challenge, missions & stats --------------------------------------
+
+func ensure_today_missions() -> void:
+	var today := Time.get_date_string_from_system()
+	if mission_date != today:
+		mission_date = today
+		mission_progress = {"lines": 0, "combo": 0, "score": 0, "blocks": 0}
+		mission_claimed.clear()
+
+
+func record_game_started() -> void:
+	stats["games_played"] = int(stats["games_played"]) + 1
+	write()
+
+
+func record_move_stats(lines: int, combo: int, points: int, blocks: int) -> void:
+	ensure_today_missions()
+	stats["lines_cleared"] = int(stats["lines_cleared"]) + maxi(0, lines)
+	stats["total_score"] = int(stats["total_score"]) + maxi(0, points)
+	if combo > int(stats["best_combo"]):
+		stats["best_combo"] = combo
+	mission_progress["lines"] = int(mission_progress["lines"]) + maxi(0, lines)
+	mission_progress["score"] = int(mission_progress["score"]) + maxi(0, points)
+	mission_progress["blocks"] = int(mission_progress["blocks"]) + maxi(0, blocks)
+	if combo > int(mission_progress["combo"]):
+		mission_progress["combo"] = combo
+
+
+func is_daily_completed(date_str: String = "") -> bool:
+	var d := date_str if date_str != "" else Time.get_date_string_from_system()
+	return daily_completed_dates.has(d)
+
+
+func current_daily_streak() -> int:
+	return Daily.compute_streak(daily_completed_dates, Time.get_date_string_from_system())
+
+
+## Marks today's Daily Challenge completed once and grants +1 bonus power-up.
+func complete_daily_challenge(date_str: String = "") -> String:
+	var d := date_str if date_str != "" else Time.get_date_string_from_system()
+	if daily_completed_dates.has(d):
+		return ""
+	daily_completed_dates.append(d)
+	daily_completed_dates.sort()
+	if daily_completed_dates.size() > 90:
+		daily_completed_dates = daily_completed_dates.slice(daily_completed_dates.size() - 90)
+	stats["daily_wins"] = int(stats["daily_wins"]) + 1
+	var s := Daily.compute_streak(daily_completed_dates, d)
+	if s > int(stats["best_daily_streak"]):
+		stats["best_daily_streak"] = s
+	var rng := RandomNumberGenerator.new()
+	rng.seed = Daily.date_seed(d)
+	var reward := Rewards.random_kind(rng)
+	Rewards.add(powerups, reward, 1)
+	write()
+	return reward
+
+
+func claim_mission(mission_id: String, goal: int, reward_kind: String) -> bool:
+	ensure_today_missions()
+	if mission_claimed.has(mission_id):
+		return false
+	if int(mission_progress.get(mission_id, 0)) < goal:
+		return false
+	mission_claimed.append(mission_id)
+	Rewards.add(powerups, reward_kind, 1)
+	write()
+	return true
+
+
+func has_claimable_mission() -> bool:
+	ensure_today_missions()
+	for m in Daily.missions_for_date(mission_date):
+		var id: String = m["id"]
+		if not mission_claimed.has(id) and int(mission_progress.get(id, 0)) >= int(m["goal"]):
+			return true
+	return false

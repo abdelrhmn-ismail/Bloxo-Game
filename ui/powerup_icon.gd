@@ -127,6 +127,19 @@ static func draw_icon(ci: CanvasItem, power_kind: String, c: Vector2, s: float, 
 			ci.draw_arc(c + Vector2(-0.28, 0.0) * s, s * 0.22, PI - 0.75, PI + 0.75, 12, color, w * 0.75, true)
 			ci.draw_arc(c + Vector2(0.22, 0.0) * s, s * 0.14, -0.8, 0.8, 12, color, w * 0.8, true)
 			ci.draw_arc(c + Vector2(0.28, 0.0) * s, s * 0.22, -0.75, 0.75, 12, color, w * 0.75, true)
+		"trophy":
+			# Cup body
+			var cup := PackedVector2Array([
+				c + Vector2(-0.28, -0.34) * s, c + Vector2(0.28, -0.34) * s,
+				c + Vector2(0.20, 0.06) * s, c + Vector2(-0.20, 0.06) * s,
+			])
+			ci.draw_colored_polygon(cup, color)
+			# Handles
+			ci.draw_arc(c + Vector2(-0.26, -0.18) * s, s * 0.14, PI * 0.5, PI * 1.5, 12, color, w * 0.8, true)
+			ci.draw_arc(c + Vector2(0.26, -0.18) * s, s * 0.14, -PI * 0.5, PI * 0.5, 12, color, w * 0.8, true)
+			# Stem + base
+			ci.draw_line(c + Vector2(0, 0.06) * s, c + Vector2(0, 0.28) * s, color, w * 1.3, true)
+			ci.draw_rect(Rect2(c + Vector2(-0.24, 0.26) * s, Vector2(0.48, 0.12) * s), color)
 		"gear":
 			for i in 8:
 				var tooth := PackedVector2Array()

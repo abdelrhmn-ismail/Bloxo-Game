@@ -49,6 +49,12 @@ func _ready() -> void:
 		"settings":
 			show_menu()
 			(current as MenuScreen).open_settings()
+		"daily":
+			show_menu()
+			(current as MenuScreen).open_daily()
+		"stats":
+			show_menu()
+			(current as MenuScreen).open_stats()
 		"exit":
 			show_menu()
 			(current as MenuScreen).open_exit_confirm()
@@ -84,8 +90,16 @@ func show_splash() -> void:
 func show_menu() -> void:
 	var menu := MenuScreen.new()
 	menu.play_pressed.connect(_on_play_pressed)
+	menu.daily_play_pressed.connect(show_daily_game)
 	menu.how_to_play_pressed.connect(show_game.bind(false, 0, true))
 	_switch_to(menu)
+
+
+func show_daily_game() -> void:
+	var game := GameScreen.new()
+	game.daily_mode = true
+	game.exit_to_menu.connect(show_menu)
+	_switch_to(game)
 
 
 ## First new game ever starts with the tutorial.
@@ -128,6 +142,10 @@ func _notification(what: int) -> void:
 		var menu := current as MenuScreen
 		if menu.is_exit_open():
 			menu.close_exit_confirm()
+		elif menu.daily_panel != null:
+			menu.close_daily()
+		elif menu.stats_panel != null:
+			menu.close_stats()
 		elif menu.settings_open:
 			menu.close_settings()
 		else:

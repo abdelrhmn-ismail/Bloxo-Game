@@ -8,6 +8,8 @@ const SIZE := 9
 const EMPTY := -1
 
 var cells: Array[int] = []
+## Special x2 Bonus Gem positions on the board (Vector2i -> true).
+var bonus_cells := {}
 
 
 func _init() -> void:
@@ -17,6 +19,7 @@ func _init() -> void:
 func reset() -> void:
 	cells.resize(SIZE * SIZE)
 	cells.fill(EMPTY)
+	bonus_cells.clear()
 
 
 func get_cell(col: int, row: int) -> int:
@@ -25,6 +28,20 @@ func get_cell(col: int, row: int) -> int:
 
 func set_cell(col: int, row: int, value: int) -> void:
 	cells[row * SIZE + col] = value
+	if value == EMPTY:
+		bonus_cells.erase(Vector2i(col, row))
+
+
+func is_bonus(col: int, row: int) -> bool:
+	return bonus_cells.has(Vector2i(col, row))
+
+
+func set_bonus(col: int, row: int, enabled: bool = true) -> void:
+	var p := Vector2i(col, row)
+	if enabled and is_inside(col, row) and get_cell(col, row) != EMPTY:
+		bonus_cells[p] = true
+	else:
+		bonus_cells.erase(p)
 
 
 func is_inside(col: int, row: int) -> bool:
@@ -106,7 +123,8 @@ func clear_lines(lines: Dictionary) -> Array:
 			removed[Vector2i(c, r)] = get_cell(c, r)
 	var result := []
 	for pos in removed:
-		result.append({"pos": pos, "color": removed[pos]})
+		var was_bonus := bonus_cells.has(pos)
+		result.append({"pos": pos, "color": removed[pos], "bonus": was_bonus})
 		set_cell(pos.x, pos.y, EMPTY)
 	return result
 
@@ -114,4 +132,5 @@ func clear_lines(lines: Dictionary) -> Array:
 func duplicate_board() -> Board:
 	var b := Board.new()
 	b.cells = cells.duplicate()
+	b.bonus_cells = bonus_cells.duplicate()
 	return b

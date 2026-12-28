@@ -8,7 +8,7 @@ Complete technical reference for human developers and AI agents working on **Blo
 - **Game Title:** Bloxo: Block Puzzle
 - **Android Package Name:** `com.abdelrhmnismail.bloxo`
 - **Publisher / Studio:** Povami Software (live on Google Play Production)
-- **Current Release:** `v1.3.2` (`version/code = 11`, Android `min_sdk = 24` / Android 7.0+)
+- **Current Release:** `v1.4.0` (`version/code = 12`, Android `min_sdk = 24` / Android 7.0+)
 - **Engine:** Godot `4.7.2-stable` (GDScript, Mobile renderer, `1080×1920` portrait viewport with `canvas_items` + `expand`)
 - **Local Godot Binary:** `../Games Tools/Godot_v4.7.2-stable_linux.x86_64`
 - **Developer Site & AdMob Repo:** `../abdelrhmn-ismail.github.io`
@@ -34,6 +34,11 @@ Bloxo uses a **single unified Cosmic Jewel theme** (`id = "gems"` in `logic/them
   - Filling any full row or column clears it; multi-line clears and consecutive streaks multiply score; clearing the entire board awards a bonus.
   - **Strict Game Over:** When none of the remaining tray pieces fit on the board, the game ends immediately. **There is NO post-loss rescue or "Keep playing" option** — power-ups can only be used proactively while the game is still active.
   - **Game Feel & Feedback:** Escalating clear-chime pitch + harmonic chime on multi-line/combo clears, pulsing golden-to-fiery board border aura during `streak >= 2`, stronger star-burst jewel clear effects (`effects/clear_effect.gd`), live near-best progress bar + motivational nudge (`NEAR_BEST`), and snappy `0.8s` Game Over transition.
+  - **Special `x2` Bonus Gems (`logic/board.gd`, `logic/game_state.gd`):** Newly placed blocks occasionally become radiant `x2` Bonus Gems (up to 2 on the board at once, persisted in saves). Clearing any line containing a bonus gem doubles its line-clear points (`×2`) with an `x2 BONUS!` celebration.
+  - **Daily Challenge, Missions, Ranks & Stats (`logic/daily.gd`, `ui/daily_panel.gd`, `ui/stats_panel.gd`):**
+    - Deterministic offline **Daily Challenge** generated from today's date (`YYYY-MM-DD`) with a symmetric pre-filled jewel board, target score (`700–1100`), monthly completion calendar, **Daily Streak** tracker, and `+1` power-up reward on win.
+    - **3 Daily Missions** per day (reset automatically each local day) with live progress and claimable `+1` power-up rewards.
+    - **Player Ranks** (`Bronze → Silver → Gold → Diamond → Jewel King`) based on lifetime `total_score`, plus a full **Stats** modal (`StatsPanel`) tracking games played, lines cleared, best combo, total score, daily wins, and streak.
 - **Power-Ups (`logic/rewards.gd`, `ui/powerup_button.gd`, `ui/powerup_icon.gd`):**
   - Four collectible power-ups (capped at `MAX_EACH = 9` each; new players start with `1` of each):
     | Power-Up | Key | Action | Color | Play-Time Charge Interval |

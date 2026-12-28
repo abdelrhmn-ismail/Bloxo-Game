@@ -23,6 +23,10 @@ var resume_saved := false
 var demo_moves := 0
 ## Set by Main: play the 3-step tutorial before the real game.
 var tutorial := false
+## Set by Main: play today's deterministic Daily Challenge.
+var daily_mode := false
+var daily_target := 0
+var daily_won := false
 
 # --- tutorial / hints ---
 var tutorial_step := 0 # 0 = off, 1 = drag a piece, 2 = clear a line
@@ -107,6 +111,12 @@ func _ready() -> void:
 	if tutorial:
 		# Keep any unfinished game; the tutorial uses its own boards.
 		tutorial_kept_save = SaveData.has_saved_game()
+	elif daily_mode:
+		var ch := Daily.challenge_for_date(Time.get_date_string_from_system())
+		daily_target = int(ch["target_score"])
+		daily_won = false
+		state.setup_daily(ch)
+		SaveData.record_game_started()
 	elif resume_saved and SaveData.has_saved_game():
 		if not state.from_dict(SaveData.saved_game) or state.game_over:
 			# Broken or finished save: start fresh and forget it, so the
@@ -117,6 +127,7 @@ func _ready() -> void:
 	elif demo_moves == 0:
 		# Starting fresh replaces any unfinished game.
 		SaveData.saved_game = {}
+		SaveData.record_game_started()
 		SaveData.write()
 	if demo_moves > 0:
 		# Developer preview: never touches the player's saved game.
@@ -202,7 +213,7 @@ func _process(delta: float) -> void:
 
 ## Everything _paint_board() depends on.
 func _board_key() -> Array:
-	return [state.board.cells.hash(), state.tray.hash(), _layout_version,
+	return [state.board.cells.hash(), state.board.bonus_cells.hash(), state.tray.hash(), _layout_version,
 		drag_slot, has_ghost, ghost_cell, pulse, aim_mode]
 
 
@@ -445,6 +456,8 @@ func _draw_board(ci: CanvasItem) -> void:
 			elif pulse > 0.0 and pulse_cells.has(Vector2i(col, row)):
 				color = color.lightened(0.45 * pulse)
 			CellPainter.draw_cell(ci, rect, color)
+			if state.board.is_bonus(col, row):
+				_draw_bonus_badge(ci, rect)
 
 	# Shadow of where the dragged piece will land.
 	if drag_slot != -1 and has_ghost:
@@ -679,14 +692,24 @@ func _on_placed(result: Dictionary) -> void:
 		return
 
 	create_tween().tween_property(self, "displayed_score", float(state.score), 0.35)
+	if demo_moves == 0:
+		SaveData.record_move_stats(result["line_count"], result["streak"], result["points"], result["piece"]["shape"].size())
 
-	if state.score > SaveData.best_score:
-		SaveData.best_score = state.score
-		_update_best_label()
-	if best_at_start > 0 and state.score > best_at_start and not celebrated_best:
-		celebrated_best = true
-		_popup(Lang.t("NEW_BEST"), _board_center() - Vector2(0, 260), 90, Palette.accent, 0.3)
+	if not daily_mode:
+		if state.score > SaveData.best_score:
+			SaveData.best_score = state.score
+			_update_best_label()
+		if best_at_start > 0 and state.score > best_at_start and not celebrated_best:
+			celebrated_best = true
+			_popup(Lang.t("NEW_BEST"), _board_center() - Vector2(0, 260), 90, Palette.accent, 0.3)
+			Audio.play("new_best")
+	elif not daily_won and state.score >= daily_target:
+		daily_won = true
+		var reward := SaveData.complete_daily_challenge()
 		Audio.play("new_best")
+		_popup(Lang.t("DAILY_WIN"), _board_center() - Vector2(0, 200), 72, Palette.accent)
+		if reward != "":
+			_show_daily_win_panel(reward)
 	_update_best_progress()
 
 	if result["refilled"]:
@@ -694,7 +717,7 @@ func _on_placed(result: Dictionary) -> void:
 
 	if result["game_over"]:
 		_on_game_over()
-	else:
+	elif not daily_mode:
 		_save_progress()
 
 
@@ -738,6 +761,9 @@ func _play_clear(result: Dictionary) -> void:
 	_popup("+%d" % result["points"], board_origin + piece_center * cell_size, 64, Palette.text)
 	if result["board_cleared"]:
 		_popup(Lang.t("BOARD_CLEAR"), center + Vector2(0, 200), 96, Palette.accent, 0.25)
+	if result.get("bonus_x2", false):
+		_popup(Lang.t("BONUS_X2"), center - Vector2(0, 170), 86, Palette.accent, 0.12)
+		Audio.play("new_best", 1.2)
 
 	if result["line_count"] >= 3 or streak >= 4:
 		_shake()
@@ -763,23 +789,54 @@ func _animate_tray_in() -> void:
 
 
 func _update_best_label() -> void:
-	best_label.text = "%s  %d" % [Lang.t("BEST"), SaveData.best_score]
+	if daily_mode:
+		best_label.text = Lang.t("DAILY_GOAL") % daily_target
+	else:
+		best_label.text = "%s  %d" % [Lang.t("BEST"), SaveData.best_score]
+
+
+## Draws a radiant golden "x2" emblem on top of a Bonus Gem cell.
+func _draw_bonus_badge(ci: CanvasItem, rect: Rect2) -> void:
+	var c := rect.get_center()
+	var r := rect.size.x * 0.30
+	ci.draw_arc(c, rect.size.x * 0.44, 0.0, TAU, 24, Color("#FFE055", 0.9), 3.5, true)
+	ci.draw_circle(c, r, Color("#1A0540D9"))
+	ci.draw_arc(c, r, 0.0, TAU, 20, Palette.accent, 2.5, true)
+	var font := UIKit.number_font()
+	if font == null:
+		font = ThemeDB.fallback_font
+	var fs := maxi(14, int(rect.size.x * 0.30))
+	ci.draw_string(font, c + Vector2(-r, fs * 0.36), "x2", HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, Palette.accent)
+
+
+func _show_daily_win_panel(reward_kind: String) -> void:
+	var panel := GiftPanel.new()
+	panel.add_text(Lang.t("DAILY_WIN"), 64, Palette.accent)
+	var icon := PowerupIcon.new(reward_kind, "+1", 140.0)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.box.add_child(icon)
+	panel.add_button("OK", func():
+		panel.close()
+		_close_overlay()
+		_refresh_hud_mode(), Palette.button_primary)
+	_show_overlay(panel)
 
 
 ## Updates the near-best progress bar & motivational nudge under the score.
 func _update_best_progress() -> void:
 	if best_bar == null or near_best_label == null:
 		return
+	var goal := daily_target if daily_mode else best_at_start
 	var show_bar := (tutorial_step == 0 and banner_key == ""
-		and best_at_start > 0 and state.score > 0 and state.score <= best_at_start)
+		and goal > 0 and (daily_mode or state.score > 0) and state.score <= goal)
 	best_bar.visible = show_bar
 	if not show_bar:
 		near_best_label.visible = false
 		return
-	var ratio := clampf(float(state.score) / float(best_at_start), 0.0, 1.0)
+	var ratio := clampf(float(state.score) / float(goal), 0.0, 1.0)
 	best_bar.value = ratio * 100.0
-	var remaining := best_at_start - state.score
-	var is_close := ratio >= 0.7 or remaining <= 250
+	var remaining := goal - state.score
+	var is_close := not daily_mode and (ratio >= 0.7 or remaining <= 250)
 	near_best_label.visible = is_close
 	if is_close:
 		near_best_label.text = Lang.t("NEAR_BEST") % remaining
