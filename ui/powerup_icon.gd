@@ -101,6 +101,49 @@ static func draw_icon(ci: CanvasItem, power_kind: String, c: Vector2, s: float, 
 			ci.draw_arc(center, r, PI * 1.05, PI * 2.25, 24, color, w, true)
 			var tip := center + Vector2.from_angle(PI * 1.05) * r
 			_arrow_head(ci, tip + Vector2(0, 0.02) * s, Vector2(-0.2, 1).normalized(), s * 0.2, color)
+		"sound":
+			# Speaker body + cone
+			var spk := PackedVector2Array([
+				c + Vector2(-0.34, -0.14) * s, c + Vector2(-0.14, -0.14) * s,
+				c + Vector2(0.08, -0.34) * s, c + Vector2(0.08, 0.34) * s,
+				c + Vector2(-0.14, 0.14) * s, c + Vector2(-0.34, 0.14) * s,
+			])
+			var spk_sh := PackedVector2Array()
+			for pt in spk:
+				spk_sh.append(pt + off)
+			ci.draw_colored_polygon(spk_sh, shadow)
+			ci.draw_colored_polygon(spk, color)
+			# Sound waves
+			ci.draw_arc(c + Vector2(0.08, 0.0) * s, s * 0.17, -0.75, 0.75, 12, color, w * 0.85, true)
+			ci.draw_arc(c + Vector2(0.08, 0.0) * s, s * 0.31, -0.82, 0.82, 14, color, w * 0.85, true)
+		"music":
+			# Double eighth note (♫)
+			var n1 := c + Vector2(-0.22, 0.24) * s
+			var n2 := c + Vector2(0.20, 0.18) * s
+			var top1 := c + Vector2(-0.12, -0.28) * s
+			var top2 := c + Vector2(0.30, -0.34) * s
+			ci.draw_line(n1 + Vector2(0.1, 0) * s, top1, color, w * 0.9, true)
+			ci.draw_line(n2 + Vector2(0.1, 0) * s, top2, color, w * 0.9, true)
+			ci.draw_line(top1, top2, color, w * 1.4, true)
+			ci.draw_circle(n1 + off, s * 0.13, shadow)
+			ci.draw_circle(n2 + off, s * 0.13, shadow)
+			ci.draw_circle(n1, s * 0.13, color)
+			ci.draw_circle(n2, s * 0.13, color)
+		"vibration":
+			# Phone body + side vibration waves
+			var ph := Rect2(c - Vector2(0.18, 0.30) * s, Vector2(0.36, 0.60) * s)
+			var ph_style := StyleBoxFlat.new()
+			ph_style.bg_color = color
+			ph_style.set_corner_radius_all(maxi(3, int(s * 0.07)))
+			ph_style.anti_aliasing = true
+			ci.draw_style_box(ph_style, ph)
+			var scr := Rect2(ph.position + Vector2(0.05, 0.08) * s, ph.size - Vector2(0.10, 0.18) * s)
+			ci.draw_rect(scr, Color(0.12, 0.04, 0.28, 0.55))
+			# Left & right vibration arcs
+			ci.draw_arc(c + Vector2(-0.22, 0.0) * s, s * 0.14, PI - 0.8, PI + 0.8, 12, color, w * 0.8, true)
+			ci.draw_arc(c + Vector2(-0.28, 0.0) * s, s * 0.22, PI - 0.75, PI + 0.75, 12, color, w * 0.75, true)
+			ci.draw_arc(c + Vector2(0.22, 0.0) * s, s * 0.14, -0.8, 0.8, 12, color, w * 0.8, true)
+			ci.draw_arc(c + Vector2(0.28, 0.0) * s, s * 0.22, -0.75, 0.75, 12, color, w * 0.75, true)
 		"gear":
 			for i in 8:
 				var tooth := PackedVector2Array()

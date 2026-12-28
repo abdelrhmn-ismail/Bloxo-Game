@@ -20,11 +20,11 @@ func setup(show_how_to_play: bool) -> void:
 	_section(Lang.t("SECTION_AUDIO"))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", 28)
 	box.add_child(row)
-	row.add_child(_small_toggle(Lang.t("SOUND"), "sound_on"))
-	row.add_child(_small_toggle(Lang.t("MUSIC"), "music_on"))
-	row.add_child(_small_toggle(Lang.t("VIBRATION"), "vibration_on"))
+	row.add_child(_icon_toggle("sound", "sound_on"))
+	row.add_child(_icon_toggle("music", "music_on"))
+	row.add_child(_icon_toggle("vibration", "vibration_on"))
 
 	_section(Lang.t("LANGUAGE"))
 	var lang_btn := UIKit.button(("%s: %s" % [Lang.t("LANGUAGE"), Lang.language_name()]).to_upper(),
@@ -67,7 +67,27 @@ func _section(title: String) -> void:
 	add_text(title.to_upper(), 34, Palette.text_dim)
 
 
-## Compact on/off button ("Music\nON") that flips a SaveData setting.
+## Icon-only toggle button for Sound / Music / Vibration.
+func _icon_toggle(icon_kind: String, setting: String) -> IconButton:
+	var on_col := Color("#6C35DE")
+	var off_col := Color("#331D63")
+	var b := IconButton.new(icon_kind, 136.0, on_col)
+	b.custom_minimum_size = Vector2(180, 124)
+	b.size = Vector2(180, 124)
+	var refresh := func():
+		b.set_muted(not bool(SaveData.get(setting)), on_col, off_col)
+	refresh.call()
+	b.pressed.connect(func():
+		if not UIKit.accept_action():
+			return
+		SaveData.set(setting, not SaveData.get(setting))
+		SaveData.write()
+		Audio.refresh_music()
+		refresh.call())
+	return b
+
+
+## Compact on/off button ("Hints: ON") that flips a SaveData setting.
 func _small_toggle(title: String, setting: String) -> Button:
 	var b := UIKit.button("", Vector2(205, 120), 30, Color("#6C35DE"))
 	var refresh := func():

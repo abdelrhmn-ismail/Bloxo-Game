@@ -4,6 +4,10 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-28 — v1.2.2 (versionCode 8)
+- Replaced text labels on Settings audio/haptics toggles (`Sound`, `Music`, `Vibration`) with clean vector icon-only buttons (`IconButton` + `PowerupIcon.draw_icon`), showing a dimmed state with a red diagonal slash when muted.
+- Rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.2.1 (versionCode 7)
 - **Game Feel & Juice:**
   - Escalating clear chime pitch across consecutive combos and multi-line clears, plus a layered celebratory chime on 2+ line clears and 3+ streaks.
