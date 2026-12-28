@@ -8,7 +8,7 @@ Complete technical reference for human developers and AI agents working on **Blo
 - **Game Title:** Bloxo: Block Puzzle
 - **Android Package Name:** `com.abdelrhmnismail.bloxo`
 - **Publisher / Studio:** Povami Software (live on Google Play Production)
-- **Current Release:** `v1.3.0` (`version/code = 9`, Android `min_sdk = 24` / Android 7.0+)
+- **Current Release:** `v1.3.1` (`version/code = 10`, Android `min_sdk = 24` / Android 7.0+)
 - **Engine:** Godot `4.7.2-stable` (GDScript, Mobile renderer, `1080×1920` portrait viewport with `canvas_items` + `expand`)
 - **Local Godot Binary:** `../Games Tools/Godot_v4.7.2-stable_linux.x86_64`
 - **Developer Site & AdMob Repo:** `../abdelrhmn-ismail.github.io`
@@ -64,7 +64,7 @@ Bloxo uses a **single unified Cosmic Jewel theme** (`id = "gems"` in `logic/them
 | `scenes/game_screen.gd` | Interactive 9×9 board, drag/drop, ghost preview, hints, 3-step tutorial, active play-time power-up charging, HUD, overlays |
 | `scenes/background.gd` | Animated cosmic royal-purple galaxy background with soft halos, orbital arcs, and twinkling stars |
 | `ui/` | `ui_kit.gd`, `neon_logo.gd`, `overlay_panel.gd`, `settings_panel.gd`, `pause_panel.gd`, `game_over_panel.gd`, `gift_panel.gd`, `powerup_button.gd`, `powerup_icon.gd`, `icon_button.gd`, `store_actions.gd` |
-| `effects/` | `cell_painter.gd`, `clear_effect.gd`, `popup_text.gd` |
+| `effects/` | `cell_painter.gd`, `clear_effect.gd`, `powerup_effect.gd` (3D animations for hammer, bomb, shuffle, undo), `popup_text.gd` |
 | `assets/` | `images/` (splash, logo, icons, feature graphic), `sounds/` (SFX + `music_gems.wav`), `fonts/` |
 | `addons/bloxo_android/` | Godot export plugin marking `android.hardware.screen.portrait` as `required="false"` |
 | `tests/` | `test_runner.gd` (unit + 300 random games), `smoke_test.tscn`, `features_test.tscn`, `click_theme_test.tscn` |

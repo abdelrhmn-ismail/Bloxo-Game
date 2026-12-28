@@ -844,6 +844,7 @@ func _on_power_pressed(kind: String) -> void:
 			SaveData.use_powerup(kind)
 			state.shuffle_tray()
 			Audio.play("pick", 0.8)
+			_play_powerup_effect("shuffle", _power_button_center("shuffle"), tray_centers[1], cell_size * 2.1)
 			_animate_tray_in()
 			_after_powerup()
 		"undo":
@@ -854,6 +855,7 @@ func _on_power_pressed(kind: String) -> void:
 			state.from_dict(undo_snapshot)
 			undo_snapshot = {}
 			Audio.play("pick", 0.7)
+			_play_powerup_effect("undo", _power_button_center("undo"), _board_center(), cell_size * 2.4)
 			create_tween().tween_property(self, "displayed_score", float(state.score), 0.3)
 			_animate_tray_in()
 			_after_powerup()
@@ -888,18 +890,43 @@ func _aim_tap(pos: Vector2) -> void:
 	var removed := state.remove_cells(targets)
 	if removed.is_empty():
 		return # nothing to break there; keep aiming
-	SaveData.use_powerup(aim_mode)
+	var used_kind := aim_mode
+	SaveData.use_powerup(used_kind)
+	var impact_delay := PowerupEffect.BOMB_IMPACT if used_kind == "bomb" else PowerupEffect.HAMMER_IMPACT
+	var target_center := _cell_rect(cell.x, cell.y).get_center()
+	var effect_radius := cell_size * (1.85 if used_kind == "bomb" else 1.15)
+	_play_powerup_effect(used_kind, _power_button_center(used_kind), target_center, effect_radius)
+
 	for item in removed:
 		var p: Vector2i = item["pos"]
 		var fx := ClearEffect.new()
-		fx.setup(_cell_rect(p.x, p.y), Palette.piece_colors[item["color"]], Vector2(p - cell).length() * 0.04)
+		var ripple := Vector2(p - cell).length() * 0.035
+		fx.setup(_cell_rect(p.x, p.y), Palette.piece_colors[item["color"]],
+			impact_delay + ripple, 3 if used_kind == "bomb" else 2)
 		effects.add_child(fx)
-	Audio.play("clear", 0.75 if aim_mode == "bomb" else 0.9)
-	Audio.vibrate(90 if aim_mode == "bomb" else 40, 1.0 if aim_mode == "bomb" else 0.6)
-	if aim_mode == "bomb":
-		_shake()
+
+	# Synchronize impact sound, vibration, and camera shake with the strike / detonation!
+	var impact_tw := create_tween()
+	impact_tw.tween_interval(impact_delay)
+	impact_tw.tween_callback(func():
+		Audio.play("clear", 0.72 if used_kind == "bomb" else 0.92)
+		Audio.vibrate(95 if used_kind == "bomb" else 45, 1.0 if used_kind == "bomb" else 0.65)
+		_shake())
 	aim_mode = ""
 	_after_powerup()
+
+
+func _power_button_center(kind: String) -> Vector2:
+	if power_buttons.has(kind):
+		var b: PowerupButton = power_buttons[kind]
+		return b.position + b.size * 0.5
+	return _board_center()
+
+
+func _play_powerup_effect(kind: String, from_pos: Vector2, target_pos: Vector2, area_radius: float) -> void:
+	var fx := PowerupEffect.new()
+	fx.setup(kind, from_pos, target_pos, area_radius)
+	effects.add_child(fx)
 
 
 ## Common bookkeeping after any power-up was used.

@@ -154,6 +154,8 @@ func _test_powerups() -> void:
 	_tap_board(game, Vector2i(1, 1))
 	_check(game.state.board.get_cell(1, 1) == Board.EMPTY, "hammer broke the block")
 	_check(SaveData.powerup_count("hammer") == 1 and game.aim_mode == "", "hammer used once")
+	_check(game.effects.get_children().any(func(n): return n is PowerupEffect and n.kind == "hammer"),
+		"hammer spawns its 3D strike animation")
 
 	# Pressing the active button again cancels without spending.
 	game._on_power_pressed("bomb")
@@ -167,6 +169,8 @@ func _test_powerups() -> void:
 	_tap_board(game, Vector2i(4, 4))
 	_check(game.state.board.filled_count() == 0, "bomb cleared the 3x3 area")
 	_check(SaveData.powerup_count("bomb") == 1, "bomb used once")
+	_check(game.effects.get_children().any(func(n): return n is PowerupEffect and n.kind == "bomb"),
+		"bomb spawns its 3D detonation animation")
 
 	# Shuffle: new tray.
 	game.state.tray[0] = null
@@ -174,6 +178,8 @@ func _test_powerups() -> void:
 	game._on_power_pressed("shuffle")
 	_check(game.state.tray.all(func(p): return p != null), "shuffle refilled the tray")
 	_check(SaveData.powerup_count("shuffle") == 1, "shuffle used once")
+	_check(game.effects.get_children().any(func(n): return n is PowerupEffect and n.kind == "shuffle"),
+		"shuffle spawns its spinning animation")
 
 	# Undo: place a piece, then undo it.
 	game._on_power_pressed("undo")
@@ -187,6 +193,9 @@ func _test_powerups() -> void:
 	game._on_power_pressed("undo")
 	_check(game.state.board.filled_count() == before_cells and game.state.score == before_score, "undo restored board and score")
 	_check(game.state.tray[slot] != null and SaveData.powerup_count("undo") == 1, "undo returned the piece")
+	_check(game.effects.get_children().any(func(n): return n is PowerupEffect and n.kind == "undo"),
+		"undo spawns its rewind animation")
+	await tree.create_timer(0.8).timeout # let all 4 PowerupEffects draw & finish cleanly
 	game.queue_free()
 	await tree.process_frame
 	print("power-ups: ok")

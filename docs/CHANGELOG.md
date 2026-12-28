@@ -4,6 +4,14 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-28 — v1.3.1 (versionCode 10)
+- **Dedicated 3D Power-Up Animations (`effects/powerup_effect.gd`):**
+  - **Hammer:** 3D golden jewel hammer flies in, winds back, and smashes down onto the target block with a synchronized golden shockwave, radial star sparks, sound, and camera shake.
+  - **Bomb:** 3D ruby bomb arcs onto the 3×3 target zone, swells with a sparking fuse and pulsing danger ring, then detonates into a multi-layered fiery explosion, double shockwaves, heavy shake, and radial block shatter.
+  - **Shuffle:** 3D amethyst arrows spin rapidly over the tray inside swirling vortex rings with purple/gold stardust.
+  - **Undo:** 3D sapphire arrow sweeps counterclockwise across the board with an icy-blue time-rewind ripple ring.
+- Added automated test coverage for all 4 power-up animations in `tests/features_test.gd` and rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.3.0 (versionCode 9)
 - **Circular Jewel Power-Up Orbs & Radial Progress Rings:**
   - Replaced rectangular power-up boxes with sleek **circular jewel orbs** (`ui/powerup_button.gd`) wrapped by a smooth glowing golden radial progress ring sweeping clockwise from 12 o'clock, a golden top-right count badge, and a clean pill countdown timer at the bottom.
