@@ -4,6 +4,11 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-28 — v1.3.2 (versionCode 11)
+- Set **English (`en`)** as the default language on first launch (`autoload/lang.gd`); players can still switch to any of the 6 languages in Settings.
+- Improved vertical spacing between the score, near-best progress bar, motivational message, and board top edge (`scenes/game_screen.gd`).
+- Rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.3.1 (versionCode 10)
 - **Dedicated 3D Power-Up Animations (`effects/powerup_effect.gd`):**
   - **Hammer:** 3D golden jewel hammer flies in, winds back, and smashes down onto the target block with a synchronized golden shockwave, radial star sparks, sound, and camera shake.

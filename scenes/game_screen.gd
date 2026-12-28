@@ -320,7 +320,7 @@ func _layout() -> void:
 	CellPainter.set_base_size(_cell_rect(0, 0).size.x)
 	board_origin = Vector2(
 		(view_size.x - board_px) * 0.5,
-		maxf(top_safe + 290.0, top_safe + (bottom_safe - top_safe) * 0.45 - board_px * 0.5))
+		maxf(top_safe + 325.0, top_safe + (bottom_safe - top_safe) * 0.46 - board_px * 0.5))
 
 	var board_bottom := board_origin.y + board_px
 	var tray_y := board_bottom + (bottom_safe - board_bottom) * 0.5
@@ -353,12 +353,12 @@ func _layout() -> void:
 		best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		best_label.position = Vector2(50, top_safe)
 		pause_button.position = Vector2(view_size.x - 180, top_safe)
-	score_label.size = Vector2(view_size.x, 160)
-	score_label.position = Vector2(0, board_origin.y - 230)
-	best_bar.size = Vector2(360, 16)
-	best_bar.position = Vector2((view_size.x - 360.0) * 0.5, board_origin.y - 74)
+	score_label.size = Vector2(view_size.x, 130)
+	score_label.position = Vector2(0, board_origin.y - 244)
+	best_bar.size = Vector2(380, 16)
+	best_bar.position = Vector2((view_size.x - 380.0) * 0.5, board_origin.y - 98)
 	near_best_label.size = Vector2(view_size.x - 80, 44)
-	near_best_label.position = Vector2(40, board_origin.y - 54)
+	near_best_label.position = Vector2(40, board_origin.y - 72)
 	tutorial_label.size = Vector2(view_size.x - 100, 200)
 	tutorial_label.position = Vector2(50, board_origin.y - 240)
 	# Long words (e.g. German "Überspringen") make the button wider.

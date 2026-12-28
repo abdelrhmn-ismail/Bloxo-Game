@@ -14,7 +14,7 @@ var code := "en"
 func _ready() -> void:
 	_add_font_fallback()
 	var saved := SaveData.language
-	apply(saved if saved != "" else Strings.from_locale(OS.get_locale()))
+	apply(saved if saved != "" else "en")
 
 
 ## Text for a key in the current language (falls back to English, then

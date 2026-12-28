@@ -8,7 +8,7 @@ Complete technical reference for human developers and AI agents working on **Blo
 - **Game Title:** Bloxo: Block Puzzle
 - **Android Package Name:** `com.abdelrhmnismail.bloxo`
 - **Publisher / Studio:** Povami Software (live on Google Play Production)
-- **Current Release:** `v1.3.1` (`version/code = 10`, Android `min_sdk = 24` / Android 7.0+)
+- **Current Release:** `v1.3.2` (`version/code = 11`, Android `min_sdk = 24` / Android 7.0+)
 - **Engine:** Godot `4.7.2-stable` (GDScript, Mobile renderer, `1080×1920` portrait viewport with `canvas_items` + `expand`)
 - **Local Godot Binary:** `../Games Tools/Godot_v4.7.2-stable_linux.x86_64`
 - **Developer Site & AdMob Repo:** `../abdelrhmn-ismail.github.io`
@@ -23,7 +23,7 @@ Bloxo uses a **single unified Cosmic Jewel theme** (`id = "gems"` in `logic/them
 - **3D Faceted Jewels (`effects/cell_painter.gd`):** Every placed block and tray piece is rendered as a chamfered octagonal gemstone with 8 directional light/shadow bevel facets, a refracted inner crystal table, glossy sheen band, crisp rim highlights, and a 4-point star sparkle glint. All cells are cached at one base size (`base_size`) and scaled with `draw_set_transform` for smooth mobile performance.
 - **Splash Loader (`scenes/splash_screen.gd`):** Full-screen compressed `assets/images/splash_bg.webp` (with lightweight `assets/images/boot_splash.png` for Godot's native PNG boot splash) plus a localized tagline and an animated golden `ProgressBar` (tap anywhere to skip).
 - **Menu Logo (`ui/neon_logo.gd`):** Displays the transparent compressed crowned golden jewel emblem (`assets/images/logo.webp`) with a pop-in intro and gentle floating animation, forced LTR so it stays centered under RTL Arabic.
-- **Localization & Typography (`autoload/lang.gd` + `logic/strings.gd`):** 6 languages (`en`, `fr`, `de`, `es`, `it`, `ar`) with full RTL layout mirroring for Arabic. Unified typography uses **`Nunito-ExtraBold.ttf`** for all Latin scripts & numbers and **`Cairo-Bold.ttf`** for Arabic fallback across the entire game.
+- **Localization & Typography (`autoload/lang.gd` + `logic/strings.gd`):** Default language is **English (`en`)** on first launch; supports 6 switchable languages (`en`, `fr`, `de`, `es`, `it`, `ar`) with full RTL layout mirroring for Arabic. Unified typography uses **`Nunito-ExtraBold.ttf`** for all Latin scripts & numbers and **`Cairo-Bold.ttf`** for Arabic fallback across the entire game.
 
 ---
 
