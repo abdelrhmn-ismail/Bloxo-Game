@@ -4,7 +4,7 @@ extends Control
 
 signal finished
 
-const SPLASH_IMAGE := "res://assets/images/splash_bg.png"
+const SPLASH_IMAGE := "res://assets/images/splash_bg.webp"
 const DURATION := 2.0
 
 var _done := false

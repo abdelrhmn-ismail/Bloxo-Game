@@ -4,6 +4,18 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-28 — v1.2.1 (versionCode 7)
+- **Game Feel & Juice:**
+  - Escalating clear chime pitch across consecutive combos and multi-line clears, plus a layered celebratory chime on 2+ line clears and 3+ streaks.
+  - Pulsing golden-to-fiery outer aura on the board border during active combo streaks (`streak >= 2`).
+  - Upgraded `ClearEffect` with star-shaped jewel sparkles, golden shards, and an expanding crystal flash ring on multi-line / combo clears.
+  - Added a live near-best progress bar under the score with a localized motivational nudge (`NEAR_BEST` in all 6 languages) when approaching the player's best score.
+  - Faster Game Over transition (`0.8s` instead of `1.7s`) for instant replay flow.
+- **App Size Optimization:**
+  - Converted heavy in-game artwork to WebP (`splash_bg.webp` 2.45 MB → 213 KB, `logo.webp` 603 KB → 98 KB) with a lightweight `boot_splash.png` (161 KB) for Godot's native startup splash.
+  - Excluded store-only graphics (`feature_graphic.png`, `store_icon.png`) from Android export presets.
+  - Rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-28 — v1.2.0 (versionCode 6)
 - **Active Play-Time Power-Up Charging:**
   - Power-ups now charge automatically based on active in-game play time, scaled by importance: **Undo** (`10 min`), **Shuffle** (`15 min`), **Hammer** (`20 min`), **Bomb** (`30 min`).

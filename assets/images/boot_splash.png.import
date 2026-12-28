@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnhjj10g7w88n"
-path="res://.godot/imported/splash_bg.png-899e949e4310546b5e351b592df702f1.ctex"
+uid="uid://bjlfaylmsujst"
+path="res://.godot/imported/boot_splash.png-0c18e6303f7ce0952f61ed7cb034039e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/splash_bg.png"
-dest_files=["res://.godot/imported/splash_bg.png-899e949e4310546b5e351b592df702f1.ctex"]
+source_file="res://assets/images/boot_splash.png"
+dest_files=["res://.godot/imported/boot_splash.png-0c18e6303f7ce0952f61ed7cb034039e.ctex"]
 
 [params]
 

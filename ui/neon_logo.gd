@@ -3,7 +3,7 @@ extends Control
 ## The Bloxo crowned jewel emblem logo (assets/images/logo.png),
 ## with a smooth pop-in intro and gentle floating animation.
 
-const LOGO_PATH := "res://assets/images/logo.png"
+const LOGO_PATH := "res://assets/images/logo.webp"
 
 var _tex_rect: TextureRect
 var _base_y := 0.0

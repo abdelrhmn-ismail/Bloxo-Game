@@ -66,6 +66,7 @@ var tray_appear := 1.0
 var pulse_cells: Array[Vector2i] = []
 var pulse := 0.0
 var displayed_score := 0.0
+var _last_progress_score := -1
 var best_at_start := 0
 var celebrated_best := false
 
@@ -76,6 +77,8 @@ var overlay_layer: CanvasLayer
 var hud: Control
 var score_label: Label
 var best_label: Label
+var best_bar: ProgressBar
+var near_best_label: Label
 var pause_button: Button
 var tutorial_label: Label
 var skip_button: Button
@@ -180,12 +183,15 @@ func _play_demo_moves(count: int) -> void:
 
 func _process(delta: float) -> void:
 	score_label.text = str(roundi(displayed_score))
+	if state.score != _last_progress_score:
+		_last_progress_score = state.score
+		_update_best_progress()
 	_update_hint(delta)
 	_update_powerup_charges(delta)
 	# Redraw a layer only when something it shows has changed; otherwise
 	# it keeps showing exactly the same picture.
 	var board_key := _board_key()
-	if aim_mode != "" or board_key != _last_board_key:
+	if aim_mode != "" or state.streak >= 2 or board_key != _last_board_key:
 		_last_board_key = board_key
 		board_layer.queue_redraw()
 	var top_key := _top_key()
@@ -229,6 +235,24 @@ func _build_hud() -> void:
 	_update_best_label()
 	hud.add_child(best_label)
 
+	# Compact progress bar & motivational nudge when approaching best score.
+	best_bar = ProgressBar.new()
+	best_bar.min_value = 0.0
+	best_bar.max_value = 100.0
+	best_bar.value = 0.0
+	best_bar.show_percentage = false
+	best_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	best_bar.add_theme_stylebox_override("background",
+		UIKit.neon_panel_style(Color("#120430CC"), Palette.board_edge, 8, 0, 2, 6))
+	var fill_s := UIKit.panel_style(Palette.accent, 6, 0)
+	fill_s.border_width_top = 2
+	fill_s.border_color = Color("#FFF4B8")
+	best_bar.add_theme_stylebox_override("fill", fill_s)
+	hud.add_child(best_bar)
+
+	near_best_label = UIKit.label("", 30, Palette.accent)
+	hud.add_child(near_best_label)
+
 	pause_button = UIKit.button("II", Vector2(130, 130), 56)
 	pause_button.pressed.connect(_open_pause)
 	hud.add_child(pause_button)
@@ -266,6 +290,7 @@ func _refresh_hud_mode() -> void:
 	skip_button.visible = in_tutorial
 	if has_banner:
 		tutorial_label.text = Lang.t(banner_key)
+	_update_best_progress()
 	for kind in power_buttons:
 		var b: PowerupButton = power_buttons[kind]
 		b.visible = not in_tutorial
@@ -329,7 +354,11 @@ func _layout() -> void:
 		best_label.position = Vector2(50, top_safe)
 		pause_button.position = Vector2(view_size.x - 180, top_safe)
 	score_label.size = Vector2(view_size.x, 160)
-	score_label.position = Vector2(0, board_origin.y - 220)
+	score_label.position = Vector2(0, board_origin.y - 230)
+	best_bar.size = Vector2(360, 16)
+	best_bar.position = Vector2((view_size.x - 360.0) * 0.5, board_origin.y - 74)
+	near_best_label.size = Vector2(view_size.x - 80, 44)
+	near_best_label.position = Vector2(40, board_origin.y - 54)
 	tutorial_label.size = Vector2(view_size.x - 100, 200)
 	tutorial_label.position = Vector2(50, board_origin.y - 240)
 	# Long words (e.g. German "Überspringen") make the button wider.
@@ -374,8 +403,22 @@ func _draw_board(ci: CanvasItem) -> void:
 	if board_style == null:
 		board_style = UIKit.neon_panel_style(Palette.board_bg, Palette.board_edge,
 			int(cell_size * 0.3), 0, 4, int(cell_size * 0.25))
-	ci.draw_style_box(board_style,
-		Rect2(board_origin - Vector2(pad, pad), Vector2.ONE * (board_px + pad * 2)))
+	var board_rect := Rect2(board_origin - Vector2(pad, pad), Vector2.ONE * (board_px + pad * 2))
+	ci.draw_style_box(board_style, board_rect)
+
+	# Fiery / golden pulsing outer aura on the board edge during a combo streak.
+	if state.streak >= 2:
+		var pulse_t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 160.0)
+		var hot := Color("#FFD000").lerp(Color("#FF4D00"), clampf(float(state.streak - 2) / 3.0, 0.0, 1.0))
+		var aura := StyleBoxFlat.new()
+		aura.bg_color = Color(0, 0, 0, 0)
+		aura.set_corner_radius_all(int(cell_size * 0.3))
+		aura.set_border_width_all(maxi(4, int(cell_size * 0.06)))
+		aura.border_color = Color(hot, 0.72 + 0.28 * pulse_t)
+		aura.shadow_color = Color(hot, 0.55 + 0.3 * pulse_t)
+		aura.shadow_size = int(cell_size * (0.28 + 0.14 * pulse_t))
+		aura.anti_aliasing = true
+		ci.draw_style_box(aura, board_rect)
 
 	# Cells in lines that would be cleared take the dragged piece's color.
 	var lit := {}
@@ -644,6 +687,7 @@ func _on_placed(result: Dictionary) -> void:
 		celebrated_best = true
 		_popup(Lang.t("NEW_BEST"), _board_center() - Vector2(0, 260), 90, Palette.accent, 0.3)
 		Audio.play("new_best")
+	_update_best_progress()
 
 	if result["refilled"]:
 		_animate_tray_in()
@@ -666,17 +710,22 @@ func _save_progress() -> void:
 func _play_clear(result: Dictionary) -> void:
 	var b := Vector2(Shapes.bounds(result["piece"]["shape"]))
 	var piece_center := Vector2(result["col"], result["row"]) + b * 0.5
+	var streak: int = result["streak"]
+	var lines: int = result["line_count"]
+	var burst_intensity := clampi(lines + maxi(0, streak - 1), 1, 5)
 	for item in result["cleared"]:
 		var pos: Vector2i = item["pos"]
 		var fx := ClearEffect.new()
 		var delay := (Vector2(pos) + Vector2(0.5, 0.5)).distance_to(piece_center) * 0.03
-		fx.setup(_cell_rect(pos.x, pos.y), Palette.piece_colors[item["color"]], delay)
+		fx.setup(_cell_rect(pos.x, pos.y), Palette.piece_colors[item["color"]], delay, burst_intensity)
 		effects.add_child(fx)
 
-	var streak: int = result["streak"]
-	Audio.play("clear", 1.0 + 0.08 * mini(streak - 1, 8))
+	# Escalating chime pitch as combos and multi-line clears climb.
+	var clear_pitch := 1.0 + 0.1 * mini(streak - 1, 8) + 0.06 * mini(lines - 1, 3)
+	Audio.play("clear", clear_pitch)
+	if lines >= 2 or streak >= 3:
+		Audio.play("new_best", 1.05 + 0.08 * mini(lines + streak - 3, 5))
 	# Bigger clears and longer combos shake the phone longer and harder.
-	var lines: int = result["line_count"]
 	var power := clampi((lines - 1) + (streak - 1), 0, 6)
 	Audio.vibrate(40 + power * 25, lerpf(0.5, 1.0, power / 6.0))
 
@@ -717,16 +766,35 @@ func _update_best_label() -> void:
 	best_label.text = "%s  %d" % [Lang.t("BEST"), SaveData.best_score]
 
 
+## Updates the near-best progress bar & motivational nudge under the score.
+func _update_best_progress() -> void:
+	if best_bar == null or near_best_label == null:
+		return
+	var show_bar := (tutorial_step == 0 and banner_key == ""
+		and best_at_start > 0 and state.score > 0 and state.score <= best_at_start)
+	best_bar.visible = show_bar
+	if not show_bar:
+		near_best_label.visible = false
+		return
+	var ratio := clampf(float(state.score) / float(best_at_start), 0.0, 1.0)
+	best_bar.value = ratio * 100.0
+	var remaining := best_at_start - state.score
+	var is_close := ratio >= 0.7 or remaining <= 250
+	near_best_label.visible = is_close
+	if is_close:
+		near_best_label.text = Lang.t("NEAR_BEST") % remaining
+
+
 func _on_game_over() -> void:
 	SaveData.saved_game = {}
 	SaveData.write()
 	var is_new_best := state.score > best_at_start
 	var tw := create_tween()
-	tw.tween_interval(0.5)
+	tw.tween_interval(0.25)
 	tw.tween_callback(func():
 		Audio.play("game_over")
 		_popup(Lang.t("NO_SPACE"), _board_center(), 90, Palette.text))
-	tw.tween_interval(1.2)
+	tw.tween_interval(0.55)
 	tw.tween_callback(_show_game_over_panel.bind(is_new_best))
 
 

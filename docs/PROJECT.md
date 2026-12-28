@@ -8,7 +8,7 @@ Complete technical reference for human developers and AI agents working on **Blo
 - **Game Title:** Bloxo: Block Puzzle
 - **Android Package Name:** `com.abdelrhmnismail.bloxo`
 - **Publisher / Studio:** Povami Software (live on Google Play Production)
-- **Current Release:** `v1.2.0` (`version/code = 6`, Android `min_sdk = 24` / Android 7.0+)
+- **Current Release:** `v1.2.1` (`version/code = 7`, Android `min_sdk = 24` / Android 7.0+)
 - **Engine:** Godot `4.7.2-stable` (GDScript, Mobile renderer, `1080×1920` portrait viewport with `canvas_items` + `expand`)
 - **Local Godot Binary:** `../Games Tools/Godot_v4.7.2-stable_linux.x86_64`
 - **Developer Site & AdMob Repo:** `../abdelrhmn-ismail.github.io`
@@ -21,8 +21,8 @@ Complete technical reference for human developers and AI agents working on **Blo
 Bloxo uses a **single unified Cosmic Jewel theme** (`id = "gems"` in `logic/themes.gd`):
 - **Palette:** Deep cosmic royal-purple background (`#2D0A6E` → `#0B0224`) with feathered violet/gold nebula halos, subtle golden orbital arcs, and twinkling 4-point star sparkles (`scenes/background.gd`).
 - **3D Faceted Jewels (`effects/cell_painter.gd`):** Every placed block and tray piece is rendered as a chamfered octagonal gemstone with 8 directional light/shadow bevel facets, a refracted inner crystal table, glossy sheen band, crisp rim highlights, and a 4-point star sparkle glint. All cells are cached at one base size (`base_size`) and scaled with `draw_set_transform` for smooth mobile performance.
-- **Splash Loader (`scenes/splash_screen.gd`):** Full-screen `assets/images/splash_bg.png` (also configured as `boot_splash/image` in `project.godot` with `stretch_mode = 2`) plus a localized tagline and an animated golden `ProgressBar` (tap anywhere to skip).
-- **Menu Logo (`ui/neon_logo.gd`):** Displays the transparent crowned golden jewel emblem (`assets/images/logo.png`) with a pop-in intro and gentle floating animation, forced LTR so it stays centered under RTL Arabic.
+- **Splash Loader (`scenes/splash_screen.gd`):** Full-screen compressed `assets/images/splash_bg.webp` (with lightweight `assets/images/boot_splash.png` for Godot's native PNG boot splash) plus a localized tagline and an animated golden `ProgressBar` (tap anywhere to skip).
+- **Menu Logo (`ui/neon_logo.gd`):** Displays the transparent compressed crowned golden jewel emblem (`assets/images/logo.webp`) with a pop-in intro and gentle floating animation, forced LTR so it stays centered under RTL Arabic.
 - **Localization (`autoload/lang.gd` + `logic/strings.gd`):** 6 languages (`en`, `fr`, `de`, `es`, `it`, `ar`) with full RTL layout mirroring for Arabic (`Tajawal-Bold.ttf` fallback font; `RussoOne-Regular.ttf` for numbers; `Audiowide-Regular.ttf` default UI font).
 
 ---
@@ -33,6 +33,7 @@ Bloxo uses a **single unified Cosmic Jewel theme** (`id = "gems"` in `logic/them
   - Dragging lifts pieces `0.9` cells above the finger (`GameScreen.LIFT_CELLS`) with ghost preview and line-clear highlight.
   - Filling any full row or column clears it; multi-line clears and consecutive streaks multiply score; clearing the entire board awards a bonus.
   - **Strict Game Over:** When none of the remaining tray pieces fit on the board, the game ends immediately. **There is NO post-loss rescue or "Keep playing" option** — power-ups can only be used proactively while the game is still active.
+  - **Game Feel & Feedback:** Escalating clear-chime pitch + harmonic chime on multi-line/combo clears, pulsing golden-to-fiery board border aura during `streak >= 2`, stronger star-burst jewel clear effects (`effects/clear_effect.gd`), live near-best progress bar + motivational nudge (`NEAR_BEST`), and snappy `0.8s` Game Over transition.
 - **Power-Ups (`logic/rewards.gd`, `ui/powerup_button.gd`, `ui/powerup_icon.gd`):**
   - Four collectible power-ups (capped at `MAX_EACH = 9` each; new players start with `1` of each):
     | Power-Up | Key | Action | Color | Play-Time Charge Interval |
