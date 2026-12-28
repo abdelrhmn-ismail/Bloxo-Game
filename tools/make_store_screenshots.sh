@@ -26,12 +26,12 @@ shot() { # name theme screen score best
 		--theme="$2" --screen="$3" --score="$4" --best="$5" --shot="$OUT/$1.png" 2>&1 | grep -E "saved|SCRIPT ERROR" || true
 }
 
-shot 01-neon-game     neon   game-demo     1260 2480
-shot 02-menu          neon   menu          0    2480
-shot 03-candy-game    candy  game-demo     845  2480
-shot 04-gems-game     gems   game-demo     1730 2480
-shot 05-nature-game   nature game-demo     2110 2480
-shot 06-hint          candy  hint          530  2480
+shot 01-splash        gems   splash        0    2480
+shot 02-menu          gems   menu          0    2480
+shot 03-game-1        gems   game-demo     1260 2480
+shot 04-game-2        gems   game-demo     1730 2480
+shot 05-hint          gems   hint          530  2480
+shot 06-tutorial      gems   tutorial      0    2480
 shot 07-settings      gems   settings      0    2480
-shot 08-game-over     nature gameover      2715 2715
+shot 08-game-over     gems   gameover      2715 2715
 echo "== Screenshots in store/screenshots/"

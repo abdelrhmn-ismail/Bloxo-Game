@@ -26,11 +26,7 @@ func setup(show_how_to_play: bool) -> void:
 	row.add_child(_small_toggle(Lang.t("MUSIC"), "music_on"))
 	row.add_child(_small_toggle(Lang.t("VIBRATION"), "vibration_on"))
 
-	_section(Lang.t("SECTION_LOOK"))
-	var theme_btn := UIKit.button(("%s: %s" % [Lang.t("THEME"), Palette.display_name()]).to_upper(),
-		Vector2(640, 100), 38, Palette.accent)
-	theme_btn.pressed.connect(func(): Palette.cycle_theme())
-	box.add_child(theme_btn)
+	_section(Lang.t("LANGUAGE"))
 	var lang_btn := UIKit.button(("%s: %s" % [Lang.t("LANGUAGE"), Lang.language_name()]).to_upper(),
 		Vector2(640, 100), 38, Palette.button)
 	lang_btn.pressed.connect(func(): Lang.cycle_language())
@@ -42,7 +38,7 @@ func setup(show_how_to_play: bool) -> void:
 	hints.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(hints)
 	if show_how_to_play:
-		var help := UIKit.button(Lang.t("HOW_TO_PLAY").to_upper(), Vector2(640, 100), 38, Palette.text_dim)
+		var help := UIKit.button(Lang.t("HOW_TO_PLAY").to_upper(), Vector2(640, 100), 38, Color("#7B3FE4"))
 		help.pressed.connect(func(): how_to_play_pressed.emit())
 		box.add_child(help)
 
@@ -73,7 +69,7 @@ func _section(title: String) -> void:
 
 ## Compact on/off button ("Music\nON") that flips a SaveData setting.
 func _small_toggle(title: String, setting: String) -> Button:
-	var b := UIKit.button("", Vector2(205, 120), 30, Palette.text_dim)
+	var b := UIKit.button("", Vector2(205, 120), 30, Color("#6C35DE"))
 	var refresh := func():
 		var state := Lang.t("ON") if SaveData.get(setting) else Lang.t("OFF")
 		b.text = "%s\n%s" % [title, state] if setting != "hints_on" else "%s: %s" % [title, state]

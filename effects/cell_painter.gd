@@ -1,22 +1,13 @@
 class_name CellPainter
 extends RefCounted
-## Draws one block cell in the current theme's style (Palette.block_style):
-##   neon   – dark glass, bright glowing border
-##   candy  – glossy rounded candy with a 3D bottom edge
-##   gems   – cut jewel with light/dark facets and a sparkle
-##   nature – leaf-green style tile with a vein and soft shadow
-## Change a style here to restyle every block in the game.
+## Draws each block cell as a vivid 3D faceted jewel:
+## chamfered octagonal gem cut, 8 directional light/shadow bevel facets,
+## refracted crystal table, crisp rim highlights, and a star sparkle glint.
 ##
 ## Speed: every cell is drawn at one base size and scaled with
-## draw_set_transform, so the cached StyleBoxes are reused even while a
-## piece grows or shrinks in an animation (otherwise each new pixel size
-## built new StyleBoxes every frame and made animations stutter on phones).
+## draw_set_transform, so the cached StyleBoxes are reused across animations.
 
-const K_NEON := 1
-const K_CANDY := 2
 const K_GEM_GLOW := 3
-const K_NATURE := 4
-const K_SHINE := 5
 
 ## Size every cell is drawn at before scaling. GameScreen sets it to the
 ## board cell size, so board cells are drawn 1:1.
@@ -40,15 +31,7 @@ static func draw_cell(ci: CanvasItem, rect: Rect2, color: Color, alpha: float = 
 	var k := rect.size.x / base_size
 	var local := Rect2(Vector2.ZERO, rect.size / k)
 	ci.draw_set_transform(rect.position, 0.0, Vector2(k, k))
-	match Palette.block_style:
-		"candy":
-			_candy(ci, local, color, a)
-		"gems":
-			_gem(ci, local, color, a)
-		"nature":
-			_nature(ci, local, color, a)
-		_:
-			_neon(ci, local, color, a)
+	_gem(ci, local, color, a)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -58,7 +41,7 @@ static func draw_empty(ci: CanvasItem, rect: Rect2) -> void:
 	if _empty_style == null or sig != _empty_sig:
 		var radius := int(rect.size.x * Palette.cell_radius)
 		_empty_style = _new_style(Palette.cell_empty, radius)
-		_empty_style.set_border_width_all(maxi(1, int(rect.size.x * 0.03)))
+		_empty_style.set_border_width_all(maxi(2, int(rect.size.x * 0.035)))
 		_empty_style.border_color = Palette.cell_empty_edge
 		_empty_sig = sig
 	ci.draw_style_box(_empty_style, rect)
@@ -70,107 +53,100 @@ static func _key(kind: int, color: Color, a: float, w: float) -> int:
 		+ color.to_rgba32()
 
 
-# --- styles ----------------------------------------------------------------
-
-static func _neon(ci: CanvasItem, rect: Rect2, color: Color, a: float) -> void:
-	var w := rect.size.x
-	var key := _key(K_NEON, color, a, w)
-	var s: StyleBoxFlat = _styles.get(key)
-	if s == null:
-		s = _new_style(Color(color.darkened(0.45), 0.85 * a), int(w * Palette.cell_radius))
-		s.set_border_width_all(maxi(2, int(w * 0.09)))
-		s.border_color = Color(color.lightened(0.15), a)
-		s.shadow_color = Color(color, 0.55 * a)
-		s.shadow_size = maxi(2, int(w * 0.12))
-		_store(key, s)
-	ci.draw_style_box(s, rect)
-	_shine(ci, rect, Vector2(0.22, 0.2), Vector2(0.4, 0.1), 0.45 * a)
-
-
-static func _candy(ci: CanvasItem, rect: Rect2, color: Color, a: float) -> void:
-	var w := rect.size.x
-	var key := _key(K_CANDY, color, a, w)
-	var s: StyleBoxFlat = _styles.get(key)
-	if s == null:
-		s = _new_style(Color(color, a), int(w * Palette.cell_radius))
-		s.border_width_bottom = maxi(2, int(w * 0.12))
-		s.border_color = Color(color.darkened(0.25), a)
-		s.shadow_color = Color(0.3, 0.1, 0.3, 0.18 * a)
-		s.shadow_size = maxi(1, int(w * 0.05))
-		s.shadow_offset = Vector2(0, w * 0.06)
-		_store(key, s)
-	ci.draw_style_box(s, rect)
-	_shine(ci, rect, Vector2(0.16, 0.1), Vector2(0.68, 0.26), 0.5 * a)
-	# little sugar dot
-	ci.draw_circle(rect.position + rect.size * Vector2(0.74, 0.62), w * 0.06, Color(1, 1, 1, 0.55 * a))
-
+# --- faceted 3D jewel style -------------------------------------------------
 
 static func _gem(ci: CanvasItem, rect: Rect2, color: Color, a: float) -> void:
 	var w := rect.size.x
-	# soft glow behind the jewel
+	var h := rect.size.y
+
+	# Soft radiant halo behind the jewel
 	var key := _key(K_GEM_GLOW, color, a, w)
 	var g: StyleBoxFlat = _styles.get(key)
 	if g == null:
-		g = _new_style(Color(color.darkened(0.5), a), int(w * Palette.cell_radius))
-		g.shadow_color = Color(color, 0.4 * a)
-		g.shadow_size = maxi(2, int(w * 0.1))
+		g = _new_style(Color(color.darkened(0.6), 0.85 * a), int(w * 0.18))
+		g.shadow_color = Color(color.lightened(0.1), 0.5 * a)
+		g.shadow_size = maxi(3, int(w * 0.11))
 		_store(key, g)
-	ci.draw_style_box(g, rect)
+	ci.draw_style_box(g, rect.grow(-w * 0.02))
 
-	var o := [rect.position, rect.position + Vector2(w, 0), rect.end, rect.position + Vector2(0, rect.size.y)]
-	var inner := rect.grow(-w * 0.24)
-	var i := [inner.position, inner.position + Vector2(inner.size.x, 0), inner.end, inner.position + Vector2(0, inner.size.y)]
-	_poly(ci, [o[0], o[1], i[1], i[0]], Color(color.lightened(0.35), a)) # top
-	_poly(ci, [o[1], o[2], i[2], i[1]], Color(color.darkened(0.15), a)) # right
-	_poly(ci, [o[2], o[3], i[3], i[2]], Color(color.darkened(0.35), a)) # bottom
-	_poly(ci, [o[3], o[0], i[0], i[3]], Color(color.lightened(0.12), a)) # left
-	_poly(ci, i, Color(color.lightened(0.05), a)) # table
-	ci.draw_polyline(PackedVector2Array([o[0], o[1], o[2], o[3], o[0]]),
-		Color(color.darkened(0.55), a), maxf(1.0, w * 0.03))
-	# sparkle
-	var c: Vector2 = i[0] + Vector2(w * 0.08, w * 0.08)
-	var r := w * 0.09
-	_poly(ci, [c + Vector2(0, -r), c + Vector2(r * 0.25, 0), c + Vector2(0, r), c + Vector2(-r * 0.25, 0)], Color(1, 1, 1, 0.85 * a))
-	_poly(ci, [c + Vector2(-r, 0), c + Vector2(0, -r * 0.25), c + Vector2(r, 0), c + Vector2(0, r * 0.25)], Color(1, 1, 1, 0.85 * a))
+	# Outer chamfered octagon (cut gemstone silhouette)
+	var cut := w * 0.17
+	var p := rect.position
+	var o: Array[Vector2] = [
+		p + Vector2(cut, 0.0),          # 0: top-left
+		p + Vector2(w - cut, 0.0),      # 1: top-right
+		p + Vector2(w, cut),            # 2: right-top
+		p + Vector2(w, h - cut),        # 3: right-bottom
+		p + Vector2(w - cut, h),        # 4: bottom-right
+		p + Vector2(cut, h),            # 5: bottom-left
+		p + Vector2(0.0, h - cut),      # 6: left-bottom
+		p + Vector2(0.0, cut),          # 7: left-top
+	]
 
+	# Inner crown table octagon
+	var inset := w * 0.24
+	var icut := w * 0.09
+	var x0 := p.x + inset
+	var y0 := p.y + inset
+	var x1 := p.x + w - inset
+	var y1 := p.y + h - inset
+	var i: Array[Vector2] = [
+		Vector2(x0 + icut, y0),         # 0: top-left
+		Vector2(x1 - icut, y0),         # 1: top-right
+		Vector2(x1, y0 + icut),         # 2: right-top
+		Vector2(x1, y1 - icut),         # 3: right-bottom
+		Vector2(x1 - icut, y1),         # 4: bottom-right
+		Vector2(x0 + icut, y1),         # 5: bottom-left
+		Vector2(x0, y1 - icut),         # 6: left-bottom
+		Vector2(x0, y0 + icut),         # 7: left-top
+	]
 
-static func _nature(ci: CanvasItem, rect: Rect2, color: Color, a: float) -> void:
-	var w := rect.size.x
-	var key := _key(K_NATURE, color, a, w)
-	var s: StyleBoxFlat = _styles.get(key)
-	if s == null:
-		s = _new_style(Color(color, a), int(w * Palette.cell_radius))
-		s.set_border_width_all(maxi(1, int(w * 0.05)))
-		s.border_color = Color(color.darkened(0.3), a)
-		s.shadow_color = Color(0.15, 0.1, 0.0, 0.25 * a)
-		s.shadow_size = maxi(1, int(w * 0.03))
-		s.shadow_offset = Vector2(0, w * 0.05)
-		_store(key, s)
-	ci.draw_style_box(s, rect)
-	# leaf vein
-	var vein := Color(color.lightened(0.35), 0.6 * a)
-	var p0 := rect.position + rect.size * Vector2(0.25, 0.75)
-	var p1 := rect.position + rect.size * Vector2(0.75, 0.25)
-	var t := maxf(1.0, w * 0.035)
-	ci.draw_line(p0, p1, vein, t)
-	for k in [0.35, 0.6]:
-		var m := p0.lerp(p1, k)
-		ci.draw_line(m, m + Vector2(-w * 0.14, -w * 0.02), vein, t * 0.8)
-		ci.draw_line(m, m + Vector2(w * 0.02, w * 0.14), vein, t * 0.8)
-	_shine(ci, rect, Vector2(0.14, 0.12), Vector2(0.3, 0.09), 0.35 * a)
+	# 8 directional bevel facets (bright top-left light source, rich dark bottom-right)
+	_poly(ci, [o[0], o[1], i[1], i[0]], Color(color.lightened(0.45), a)) # top
+	_poly(ci, [o[1], o[2], i[2], i[1]], Color(color.lightened(0.18), a)) # top-right chamfer
+	_poly(ci, [o[2], o[3], i[3], i[2]], Color(color.darkened(0.18), a))  # right
+	_poly(ci, [o[3], o[4], i[4], i[3]], Color(color.darkened(0.45), a))  # bottom-right chamfer
+	_poly(ci, [o[4], o[5], i[5], i[4]], Color(color.darkened(0.38), a))  # bottom
+	_poly(ci, [o[5], o[6], i[6], i[5]], Color(color.darkened(0.16), a))  # bottom-left chamfer
+	_poly(ci, [o[6], o[7], i[7], i[6]], Color(color.lightened(0.22), a)) # left
+	_poly(ci, [o[7], o[0], i[0], i[7]], Color(color.lightened(0.62), a)) # top-left chamfer (brightest)
+
+	# Inner crystal table with diagonal refraction split
+	_poly(ci, [i[0], i[1], i[2], i[6], i[7]], Color(color.lightened(0.16), a))
+	_poly(ci, [i[2], i[3], i[4], i[5], i[6]], Color(color.darkened(0.04), a))
+
+	# Subtle bright glossy sheen band across upper table
+	var sheen := [
+		i[7].lerp(i[0], 0.35),
+		i[0].lerp(i[1], 0.85),
+		i[1].lerp(i[2], 0.6),
+		i[7].lerp(i[6], 0.45),
+	]
+	_poly(ci, sheen, Color(1.0, 1.0, 1.0, 0.24 * a))
+
+	# Crisp inner facet rim (white top-left highlight, deep shadow bottom-right)
+	var rim_w := maxf(1.2, w * 0.022)
+	ci.draw_polyline(PackedVector2Array([i[6], i[7], i[0], i[1], i[2]]),
+		Color(1.0, 1.0, 1.0, 0.55 * a), rim_w, true)
+	ci.draw_polyline(PackedVector2Array([i[2], i[3], i[4], i[5], i[6]]),
+		Color(color.darkened(0.55), 0.45 * a), rim_w, true)
+
+	# Outer gem edge outline
+	var outer_loop := PackedVector2Array([o[0], o[1], o[2], o[3], o[4], o[5], o[6], o[7], o[0]])
+	ci.draw_polyline(outer_loop, Color(color.darkened(0.55), 0.9 * a), maxf(1.5, w * 0.028), true)
+
+	# Crisp 4-point star sparkle glint on top-left corner of the table
+	var c: Vector2 = i[0].lerp(i[7], 0.45) + Vector2(w * 0.02, w * 0.02)
+	var r := w * 0.12
+	var thin := r * 0.22
+	_poly(ci, [c + Vector2(0, -r), c + Vector2(thin, 0), c + Vector2(0, r), c + Vector2(-thin, 0)],
+		Color(1.0, 1.0, 1.0, 0.92 * a))
+	_poly(ci, [c + Vector2(-r, 0), c + Vector2(0, -thin), c + Vector2(r, 0), c + Vector2(0, thin)],
+		Color(1.0, 1.0, 1.0, 0.92 * a))
+	ci.draw_circle(c, r * 0.2, Color(1.0, 1.0, 1.0, 0.95 * a))
 
 
 # --- helpers -----------------------------------------------------------------
-
-static func _shine(ci: CanvasItem, rect: Rect2, pos: Vector2, size: Vector2, alpha: float) -> void:
-	var r := Rect2(rect.position + rect.size * pos, rect.size * size)
-	var key := _key(K_SHINE, Color.WHITE, snappedf(alpha, 0.05), r.size.y * 0.5)
-	var s: StyleBoxFlat = _styles.get(key)
-	if s == null:
-		s = _new_style(Color(1, 1, 1, alpha), int(r.size.y * 0.5))
-		_store(key, s)
-	ci.draw_style_box(s, r)
-
 
 static func _poly(ci: CanvasItem, points: Array, color: Color) -> void:
 	ci.draw_colored_polygon(PackedVector2Array(points), color)

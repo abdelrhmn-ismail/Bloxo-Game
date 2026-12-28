@@ -27,10 +27,11 @@ func _ready() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_child(box)
 
-	var logo := NeonLogo.new(32.0)
+	var logo := NeonLogo.new(660.0)
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(logo)
-	box.add_child(UIKit.label(Lang.t("BLOCK_PUZZLE"), 44, Palette.text_dim))
+	logo.play_intro(0.55)
+	box.add_child(UIKit.label(Lang.t("BLOCK_PUZZLE"), 42, Palette.text_dim))
 	box.add_child(UIKit.number_label("%s  %d" % [Lang.t("BEST"), SaveData.best_score], 56, Palette.accent))
 
 	var spacer := Control.new()

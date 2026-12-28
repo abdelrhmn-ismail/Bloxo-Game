@@ -194,7 +194,7 @@ func test_restore_rejects_broken_data() -> void:
 
 
 func test_themes_are_complete() -> void:
-	check(Themes.ORDER[0] == "neon", "neon is the default theme")
+	check(Themes.ORDER == ["gems"], "gems is the single active theme")
 	for id in Themes.ORDER:
 		check(Themes.DATA.has(id), "theme %s has data" % id)
 		var d: Dictionary = Themes.DATA[id]
@@ -205,8 +205,8 @@ func test_themes_are_complete() -> void:
 			check(Color.html_is_valid(hex), "theme %s piece color %s valid" % [id, hex])
 		for key in ["name", "block_style", "background_style", "glow_ui", "solid_buttons", "cell_radius", "ghost_alpha"]:
 			check(d.has(key), "theme %s has %s" % [id, key])
-	check(Themes.next("neon") == "candy", "next theme after neon")
-	check(Themes.next("nature") == "neon", "theme list wraps around")
+	check(Themes.next("gems") == "gems", "single theme stays on gems")
+	check(Themes.next("neon") == "gems", "removed theme falls back to gems")
 
 
 func test_translations_are_complete() -> void:

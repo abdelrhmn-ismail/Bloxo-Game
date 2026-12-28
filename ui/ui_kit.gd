@@ -143,12 +143,20 @@ static func style_button(b: Button, min_size: Vector2, font_size: int = 52, colo
 
 static func _solid_style(color: Color, edge: int) -> StyleBoxFlat:
 	var s := panel_style(color, 36, 20)
+	s.border_width_top = 3
+	s.border_width_left = 3
+	s.border_width_right = 3
 	s.border_width_bottom = edge
-	s.border_color = color.darkened(0.3)
+	s.border_color = color.darkened(0.32)
 	s.content_margin_top = 20 + (10 - edge)
-	s.shadow_color = Color(0, 0, 0, 0.15)
-	s.shadow_size = 4
-	s.shadow_offset = Vector2(0, 4)
+	if Palette.glow_ui:
+		s.shadow_color = Color(color, 0.42)
+		s.shadow_size = 14
+		s.shadow_offset = Vector2(0, 4)
+	else:
+		s.shadow_color = Color(0, 0, 0, 0.15)
+		s.shadow_size = 4
+		s.shadow_offset = Vector2(0, 4)
 	return s
 
 
