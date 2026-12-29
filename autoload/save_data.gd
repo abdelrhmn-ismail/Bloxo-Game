@@ -41,10 +41,42 @@ var daily_completed_dates: Array[String] = []
 var mission_date := ""
 var mission_progress := {"lines": 0, "combo": 0, "score": 0, "blocks": 0}
 var mission_claimed: Array[String] = []
+var _write_pending := false
+var _write_delay := 0.0
 
 
 func _ready() -> void:
+	set_process(false)
 	load_data()
+
+
+func _process(delta: float) -> void:
+	if not _write_pending:
+		set_process(false)
+		return
+	_write_delay -= delta
+	if _write_delay <= 0.0:
+		write()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT,
+			NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_PREDELETE]:
+		if _write_pending:
+			write()
+
+
+func _exit_tree() -> void:
+	if _write_pending:
+		write()
+
+
+## Schedules a disk write 0.3s later so placing/clearing blocks never hitches
+## on Android flash I/O; flushed immediately if the app pauses or exits.
+func write_soon(delay: float = 0.3) -> void:
+	_write_pending = true
+	_write_delay = delay
+	set_process(true)
 
 
 func has_saved_game() -> bool:
@@ -108,6 +140,8 @@ func load_data() -> void:
 ## Writes to a temporary file first and then swaps it in, so if the phone
 ## kills the app halfway through a save the old save.json stays intact.
 func write() -> void:
+	_write_pending = false
+	set_process(false)
 	var tmp_path := PATH + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:

@@ -4,6 +4,15 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-29 — v1.4.4 (versionCode 16)
+- **Full 19-State Visual, RTL & Performance Audit Fixes:**
+  - **Aim Highlight Redraw Fix (`scenes/game_screen.gd`):** Added `aim_mode` to `_top_key()` and `state.streak >= 2` to `_board_key()` so cancelling Hammer/Bomb aim immediately clears `top_layer` highlights and streak resets always clear `aura_layer`; made `_draw_aim` pulse minimum alpha clearer (`0.14..0.28`).
+  - **Debounced Android Save I/O & Pre-Warmed Audio (`autoload/save_data.gd`, `autoload/audio.gd`):** Added `SaveData.write_soon(0.3)` (with instant flush on `NOTIFICATION_APPLICATION_PAUSED`, `FOCUS_OUT`, and exit) so dropping/clearing blocks never hitches on mobile flash storage, and pre-loaded all short SFX streams at startup.
+  - **Menu Per-Frame Throttling & Responsive Corner Layout (`scenes/menu_screen.gd`):** Throttled `_refresh_gift_button()` from 60 FPS string formatting to 1 Hz, and connected `size_changed` for the Gear and Trophy corner buttons.
+  - **Arabic RTL Alignment Polish (`scenes/game_screen.gd`, `ui/daily_panel.gd`, `ui/stats_panel.gd`):** Fixed Godot RTL auto-mirroring double-inversion so `best_label`, Daily Mission titles/progress (`1 / 2`, `+1`), and Stats rows align cleanly to the right margin in Arabic.
+  - **High-Contrast Button Polish (`scenes/game_screen.gd`, `ui/pause_panel.gd`, `ui/overlay_panel.gd`, `scenes/menu_screen.gd`, `ui/settings_panel.gd`):** Replaced pale `Palette.text_dim` button backgrounds on Tutorial `Skip` and Pause `Gear` with royal purple (`#6C35DE`) and deepened `Free Gift` / `Rate` gold to `#F09800` for crisp white text contrast.
+- Added `tools/visual_audit.tscn` + `tools/visual_audit.gd` (19 rendered game/UI states across EN, AR, DE), passed all 4 Godot test suites (`810 passed, 0 failed`), and rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-29 — v1.4.3 (versionCode 15)
 - **Fixed Yellow Tint Over Board During Combo Streaks (`scenes/game_screen.gd`):**
   - Moved `aura_layer` behind `board_layer` (with `draw_center = false`) so the golden/fiery combo-streak glow radiates strictly around the outer edge of the board without tinting the jewels inside, while moving `_draw_aim` to `top_layer`.

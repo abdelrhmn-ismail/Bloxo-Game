@@ -30,6 +30,9 @@ func _ready() -> void:
 	_music.volume_db = MUSIC_DB
 	add_child(_music)
 	Palette.theme_changed.connect(refresh_music)
+	# Pre-warm all short SFX streams at startup so first tap/clear never hitches.
+	for sfx in ["click", "pick", "place", "clear", "invalid", "new_best", "game_over"]:
+		_get_stream(sfx)
 
 
 func play(sound_name: String, pitch: float = 1.0) -> void:

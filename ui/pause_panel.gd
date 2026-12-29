@@ -17,7 +17,7 @@ func _init() -> void:
 	var title := UIKit.label(Lang.t("PAUSED"), 88, Palette.text)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(title)
-	var gear := IconButton.new("gear", 120.0, Palette.text_dim)
+	var gear := IconButton.new("gear", 120.0, Color("#6C35DE"))
 	gear.pressed.connect(func(): settings_pressed.emit())
 	title_row.add_child(gear)
 

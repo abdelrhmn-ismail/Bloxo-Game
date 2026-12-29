@@ -117,16 +117,21 @@ func _build_mission_row(m: Dictionary) -> Control:
 	h.add_child(text_col)
 
 	var title := UIKit.label(Lang.t(m["text_key"]) % goal, 28, Palette.text)
+	title.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
 	text_col.add_child(title)
 
 	var prog_lbl := UIKit.number_label("%d / %d" % [prog, goal], 24, Palette.accent if ready else Palette.text_dim)
+	prog_lbl.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	prog_lbl.text_direction = Control.TEXT_DIRECTION_LTR
 	prog_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
 	text_col.add_child(prog_lbl)
 
 	var btn_text := Lang.t("CLAIMED") if claimed else (Lang.t("CLAIM") if ready else "+1")
 	var btn_col := Color("#3B2570") if claimed else (Palette.button_primary if ready else Color("#351F66"))
 	var btn := UIKit.button(btn_text, Vector2(150, 68), 28, btn_col)
+	if btn_text == "+1":
+		btn.text_direction = Control.TEXT_DIRECTION_LTR
 	btn.disabled = not ready
 	btn.modulate.a = 1.0 if ready else 0.55
 	btn.pressed.connect(func():

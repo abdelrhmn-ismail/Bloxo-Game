@@ -72,6 +72,7 @@ func _stat_row(label_text: String, value_text: String) -> Control:
 	var h := HBoxContainer.new()
 	card.add_child(h)
 	var l := UIKit.label(label_text, 30, Palette.text_dim)
+	l.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if Lang.is_rtl() else HORIZONTAL_ALIGNMENT_LEFT
 	h.add_child(l)

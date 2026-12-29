@@ -16,6 +16,9 @@ var settings_open := false
 var daily_panel: DailyPanel
 var stats_panel: StatsPanel
 var exit_panel: OverlayPanel # "Leave the game?" (Android Back on the menu)
+var _gear_btn: IconButton
+var _trophy_btn: IconButton
+var _last_gift_left := -2
 
 
 func _ready() -> void:
@@ -66,23 +69,21 @@ func _ready() -> void:
 		var icon := PowerupIcon.new(kind, "", 90.0)
 		inventory.add_child(icon)
 		inventory_icons[kind] = icon
-	gift_button = _wide_button(Lang.t("FREE_GIFT"), Palette.accent)
+	gift_button = _wide_button(Lang.t("FREE_GIFT"), Color("#F09800"))
 	gift_button.pressed.connect(_claim_hourly_gift)
 	box.add_child(gift_button)
 	_refresh_gifts()
 
 	# Everything else (sound, theme, language, hints, how to play) lives
 	# in Settings, behind the gear in the top corner.
-	var gear := IconButton.new("gear", 130.0, Color("#6C35DE"))
-	gear.pressed.connect(open_settings)
-	add_child(gear)
-	var trophy := IconButton.new("trophy", 130.0, Color("#D98A00"))
-	trophy.pressed.connect(open_stats)
-	add_child(trophy)
-	var insets := UIKit.safe_insets(get_viewport())
-	var view := get_viewport_rect().size
-	gear.position = Vector2(50 if Lang.is_rtl() else view.x - 180, 60 + insets.x)
-	trophy.position = Vector2(view.x - 180 if Lang.is_rtl() else 50, 60 + insets.x)
+	_gear_btn = IconButton.new("gear", 130.0, Color("#6C35DE"))
+	_gear_btn.pressed.connect(open_settings)
+	add_child(_gear_btn)
+	_trophy_btn = IconButton.new("trophy", 130.0, Color("#D98A00"))
+	_trophy_btn.pressed.connect(open_stats)
+	add_child(_trophy_btn)
+	_layout_corners()
+	get_viewport().size_changed.connect(_layout_corners)
 
 	Audio.play_music()
 	if SaveData.daily_gift_ready():
@@ -182,15 +183,26 @@ func _refresh_gifts() -> void:
 	_refresh_gift_button()
 
 
+func _layout_corners() -> void:
+	if _gear_btn == null or _trophy_btn == null:
+		return
+	var insets := UIKit.safe_insets(get_viewport())
+	var view := get_viewport_rect().size
+	_gear_btn.position = Vector2(50 if Lang.is_rtl() else view.x - 180, 60 + insets.x)
+	_trophy_btn.position = Vector2(view.x - 180 if Lang.is_rtl() else 50, 60 + insets.x)
+
+
 func _refresh_gift_button() -> void:
 	if gift_button == null:
 		return
 	var left := SaveData.hourly_gift_seconds_left()
+	if left == _last_gift_left:
+		return
+	_last_gift_left = left
 	gift_button.disabled = left > 0
 	gift_button.modulate.a = 0.6 if left > 0 else 1.0
 	var text := Lang.t("FREE_GIFT") if left == 0 else Lang.t("NEXT_GIFT") % Rewards.format_time(left)
-	if gift_button.text != text.to_upper():
-		gift_button.text = text.to_upper()
+	gift_button.text = text.to_upper()
 
 
 func _claim_hourly_gift() -> void:

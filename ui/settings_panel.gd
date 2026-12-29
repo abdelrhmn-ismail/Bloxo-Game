@@ -50,7 +50,7 @@ func setup(show_how_to_play: bool) -> void:
 	var share := UIKit.button(Lang.t("SHARE").to_upper(), Vector2(312, 100), 36, Palette.button)
 	share.pressed.connect(func(): StoreActions.share_game())
 	more.add_child(share)
-	var rate := UIKit.button(Lang.t("RATE").to_upper(), Vector2(312, 100), 36, Palette.accent)
+	var rate := UIKit.button(Lang.t("RATE").to_upper(), Vector2(312, 100), 36, Color("#F09800"))
 	rate.pressed.connect(func(): StoreActions.rate_game())
 	more.add_child(rate)
 

@@ -231,16 +231,16 @@ func _process(delta: float) -> void:
 		top_layer.queue_redraw()
 
 
-## Everything _paint_board() depends on.
+## Everything _paint_board() / _paint_aura() depends on.
 func _board_key() -> Array:
 	return [state.board.cells.hash(), state.board.bonus_cells.hash(), state.tray.hash(), _layout_version,
-		drag_slot, has_ghost, ghost_cell, pulse, aim_mode]
+		drag_slot, has_ghost, ghost_cell, pulse, state.streak >= 2]
 
 
 ## Everything _paint_top() depends on.
 func _top_key() -> Array:
 	return [state.tray.hash(), _layout_version, overlay == null, drag_slot,
-		drag_pos, drag_scale, return_slot, return_t, tray_appear, guide_slot, guide_cell]
+		drag_pos, drag_scale, return_slot, return_t, tray_appear, guide_slot, guide_cell, aim_mode]
 
 
 ## The hint hand moves with time on its own, so it redraws every frame.
@@ -262,6 +262,7 @@ func _build_hud() -> void:
 	hud.add_child(score_label)
 
 	best_label = UIKit.number_label("", 48, Palette.accent)
+	best_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_update_best_label()
 	hud.add_child(best_label)
@@ -295,7 +296,7 @@ func _build_hud() -> void:
 	# no width puts every word on its own line and grows very tall.
 	tutorial_label.size = Vector2(get_viewport_rect().size.x - 100, 180)
 	hud.add_child(tutorial_label)
-	skip_button = UIKit.button(Lang.t("SKIP"), Vector2(260, 110), 40, Palette.text_dim)
+	skip_button = UIKit.button(Lang.t("SKIP"), Vector2(260, 110), 40, Color("#6C35DE"))
 	skip_button.pressed.connect(_finish_tutorial)
 	hud.add_child(skip_button)
 
@@ -531,7 +532,7 @@ func _draw_piece(ci: CanvasItem, piece: Dictionary, center: Vector2, csize: floa
 
 ## While the hammer/bomb waits for a target: pulse the filled cells.
 func _draw_aim(ci: CanvasItem) -> void:
-	var glow := 0.18 + 0.14 * sin(Time.get_ticks_msec() / 1000.0 * 6.0)
+	var glow := 0.14 + 0.14 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 6.0))
 	for row in Board.SIZE:
 		for col in Board.SIZE:
 			if state.board.get_cell(col, row) != Board.EMPTY:
@@ -756,7 +757,7 @@ func _save_progress() -> void:
 	if demo_moves > 0:
 		return # developer preview: leave the real save alone
 	SaveData.saved_game = state.to_dict()
-	SaveData.write()
+	SaveData.write_soon()
 
 
 func _play_clear(result: Dictionary) -> void:

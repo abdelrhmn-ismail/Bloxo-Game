@@ -67,7 +67,7 @@ func add_language_button() -> Button:
 
 ## A button that flips an on/off setting stored in SaveData.
 func add_toggle(title: String, setting: String) -> Button:
-	var b := UIKit.button("", Vector2(640, 110), 40, Palette.text_dim)
+	var b := UIKit.button("", Vector2(640, 110), 40, Color("#6C35DE"))
 	var refresh := func(): b.text = "%s: %s" % [title, Lang.t("ON") if SaveData.get(setting) else Lang.t("OFF")]
 	refresh.call()
 	b.pressed.connect(func():
