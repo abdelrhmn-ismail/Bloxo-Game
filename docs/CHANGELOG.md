@@ -4,6 +4,11 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-29 — v1.4.3 (versionCode 15)
+- **Fixed Yellow Tint Over Board During Combo Streaks (`scenes/game_screen.gd`):**
+  - Moved `aura_layer` behind `board_layer` (with `draw_center = false`) so the golden/fiery combo-streak glow radiates strictly around the outer edge of the board without tinting the jewels inside, while moving `_draw_aim` to `top_layer`.
+- Verified all 4 Godot tests and rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-29 — v1.4.2 (versionCode 14)
 - **Major Android Performance & Smoothness Optimization:**
   - **Pre-Baked 3D Jewel Textures (`effects/cell_painter.gd`, `assets/images/gems/gem_0..7.webp`):** Baked all 8 faceted 3D jewel colors into crisp `160×160` WebP sprites (~30 KB total), reducing every cell from 18 vector polygons/polylines + 16 heap allocations down to **1 single texture draw call** with zero allocations.

@@ -138,13 +138,13 @@ func _ready() -> void:
 		_play_demo_moves(demo_moves)
 	displayed_score = float(state.score)
 	best_at_start = SaveData.best_score
-	# Same drawing order as before: board, aura/aim overlay, pieces, then effects.
-	board_layer = DrawLayer.new()
-	board_layer.painter = _paint_board
-	add_child(board_layer)
+	# Drawing order: streak aura (behind board), board, pieces/aim, then effects.
 	aura_layer = DrawLayer.new()
 	aura_layer.painter = _paint_aura
 	add_child(aura_layer)
+	board_layer = DrawLayer.new()
+	board_layer.painter = _paint_board
+	add_child(board_layer)
 	top_layer = DrawLayer.new()
 	top_layer.painter = _paint_top
 	add_child(top_layer)
@@ -221,7 +221,10 @@ func _process(delta: float) -> void:
 		_aura_accum += delta
 		if _aura_accum >= 0.04:
 			_aura_accum = fmod(_aura_accum, 0.04)
-			aura_layer.queue_redraw()
+			if state.streak >= 2:
+				aura_layer.queue_redraw()
+			if aim_mode != "":
+				top_layer.queue_redraw()
 	var top_key := _top_key()
 	if _guide_visible() or top_key != _last_top_key:
 		_last_top_key = top_key
@@ -415,7 +418,7 @@ func _paint_board(ci: CanvasItem) -> void:
 	_draw_board(ci)
 
 
-## Lightweight animated overlay above the board: combo streak glow & hammer/bomb aim.
+## Lightweight animated outer glow behind the board during combo streaks.
 func _paint_aura(ci: CanvasItem) -> void:
 	if state.streak >= 2:
 		var board_px := cell_size * Board.SIZE
@@ -425,6 +428,7 @@ func _paint_aura(ci: CanvasItem) -> void:
 		var hot := Color("#FFD000").lerp(Color("#FF4D00"), clampf(float(state.streak - 2) / 3.0, 0.0, 1.0))
 		if _aura_style == null:
 			_aura_style = StyleBoxFlat.new()
+			_aura_style.draw_center = false
 			_aura_style.bg_color = Color(0, 0, 0, 0)
 			_aura_style.anti_aliasing = true
 		_aura_style.set_corner_radius_all(int(cell_size * 0.3))
@@ -433,12 +437,12 @@ func _paint_aura(ci: CanvasItem) -> void:
 		_aura_style.shadow_color = Color(hot, 0.55 + 0.3 * pulse_t)
 		_aura_style.shadow_size = int(cell_size * (0.28 + 0.14 * pulse_t))
 		ci.draw_style_box(_aura_style, board_rect)
+
+
+## Top layer: hammer/bomb aim highlight, tray pieces, dragged piece, and hint hand.
+func _paint_top(ci: CanvasItem) -> void:
 	if aim_mode != "":
 		_draw_aim(ci)
-
-
-## Top layer: tray pieces, the dragged piece and the animated hint hand.
-func _paint_top(ci: CanvasItem) -> void:
 	_draw_tray(ci)
 	if drag_slot != -1:
 		_draw_dragged(ci)
