@@ -10,6 +10,7 @@ extends Button
 var kind := ""
 var count := 0
 var active := false
+var can_watch_ad := false
 var charge_ratio := 0.0
 var seconds_left := 0
 var _flash := 0.0
@@ -33,14 +34,15 @@ func _init(power_kind: String = "") -> void:
 	pressed.connect(func(): Audio.play("click"))
 
 
-func set_state(new_count: int, is_active: bool, ratio: float = 0.0, secs_left: int = 0) -> void:
-	var changed := (count != new_count or active != is_active
+func set_state(new_count: int, is_active: bool, ratio: float = 0.0, secs_left: int = 0, watch_ad: bool = false) -> void:
+	var changed := (count != new_count or active != is_active or can_watch_ad != watch_ad
 		or not is_equal_approx(charge_ratio, ratio) or seconds_left != secs_left)
 	count = new_count
 	active = is_active
+	can_watch_ad = watch_ad
 	charge_ratio = clampf(ratio, 0.0, 1.0)
 	seconds_left = maxi(0, secs_left)
-	disabled = count <= 0 and not active
+	disabled = count <= 0 and not active and not can_watch_ad
 	if changed:
 		queue_redraw()
 
@@ -101,13 +103,23 @@ func _draw() -> void:
 		num_font = get_theme_default_font()
 	var badge := center + Vector2(ring_r * 0.76, -ring_r * 0.74)
 	var badge_r := 23.0
-	var badge_bg := Color("#FFC814") if count > 0 else Color("#3A246B")
-	var badge_edge := Color("#FFF3A6") if count > 0 else Color("#7B5CC4")
-	var badge_txt := Color("#160536") if count > 0 else Color("#D8CCFA")
+	var show_ad_badge := count <= 0 and can_watch_ad
+	var badge_bg := Color("#00C853") if show_ad_badge else (Color("#FFC814") if count > 0 else Color("#3A246B"))
+	var badge_edge := Color("#B9FFD2") if show_ad_badge else (Color("#FFF3A6") if count > 0 else Color("#7B5CC4"))
+	var badge_txt := Color("#FFFFFF") if show_ad_badge else (Color("#160536") if count > 0 else Color("#D8CCFA"))
 	draw_circle(badge + Vector2(0, 2), badge_r + 2.0, Color(0, 0, 0, 0.45))
 	draw_circle(badge, badge_r, badge_bg)
 	draw_arc(badge, badge_r, 0.0, TAU, 24, badge_edge, 3.0, true)
-	draw_string(num_font, badge + Vector2(-badge_r, 10), str(count), HORIZONTAL_ALIGNMENT_CENTER, badge_r * 2.0, 28, badge_txt)
+	if show_ad_badge:
+		# Crisp small play triangle inside the green badge to signal "+1 via Rewarded Ad"
+		var tri := PackedVector2Array([
+			badge + Vector2(-6.0, -9.0),
+			badge + Vector2(9.0, 0.0),
+			badge + Vector2(-6.0, 9.0),
+		])
+		draw_colored_polygon(tri, badge_txt)
+	else:
+		draw_string(num_font, badge + Vector2(-badge_r, 10), str(count), HORIZONTAL_ALIGNMENT_CENTER, badge_r * 2.0, 28, badge_txt)
 
 	# 6) Clean dark-purple pill countdown timer at bottom of the orb
 	var timer_text := "MAX" if count >= Rewards.MAX_EACH else Rewards.format_time(seconds_left)

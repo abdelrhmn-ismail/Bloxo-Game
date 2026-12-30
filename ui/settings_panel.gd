@@ -54,6 +54,11 @@ func setup(show_how_to_play: bool) -> void:
 	rate.pressed.connect(func(): StoreActions.rate_game())
 	more.add_child(rate)
 
+	if Ads.is_privacy_options_required():
+		var privacy := UIKit.button(Lang.t("PRIVACY_SETTINGS").to_upper(), Vector2(640, 92), 34, Color("#4D2B9A"))
+		privacy.pressed.connect(func(): Ads.show_privacy_options())
+		box.add_child(privacy)
+
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 12)
 	box.add_child(gap)

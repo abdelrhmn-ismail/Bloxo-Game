@@ -8,6 +8,11 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-7239230279025057~8732344903"
+general/ios/enabled=false
+
 [animation]
 
 compatibility/default_parent_skeleton_in_mesh_instance_3d=true
@@ -30,10 +35,7 @@ SaveData="*res://autoload/save_data.gd"
 Palette="*res://autoload/palette.gd"
 Lang="*res://autoload/lang.gd"
 Audio="*res://autoload/audio.gd"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/bloxo_android/plugin.cfg")
+Ads="*res://autoload/ads.gd"
 
 [display]
 
@@ -44,6 +46,10 @@ window/size/window_height_override=768
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/bloxo_android/plugin.cfg", "res://addons/admob/plugin.cfg")
 
 [gui]
 

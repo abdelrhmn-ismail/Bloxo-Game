@@ -88,6 +88,10 @@ var tutorial_label: Label
 var skip_button: Button
 var overlay: OverlayPanel
 var board_style: StyleBoxFlat
+var ad_spacer: ColorRect
+var ad_divider: ColorRect
+## Preview-only override (used by visual audit tool) to inspect the bottom banner gap.
+var banner_preview_height := 0.0
 
 # --- redraw only when something changed (saves CPU/GPU on phones) ---
 ## Drawing is split in two layers so dragging a piece only redraws the
@@ -162,10 +166,21 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	Palette.theme_changed.connect(_on_theme_changed)
 	Lang.language_changed.connect(_on_theme_changed)
+	Ads.banner_state_changed.connect(_layout)
+	Ads.rewarded_ready_changed.connect(_refresh_hud_mode)
+	Ads.set_banner_visible(true)
 	if tutorial:
 		_tutorial_setup(1)
 	_layout()
 	_animate_tray_in()
+
+
+func _exit_tree() -> void:
+	if Ads.banner_state_changed.is_connected(_layout):
+		Ads.banner_state_changed.disconnect(_layout)
+	if Ads.rewarded_ready_changed.is_connected(_refresh_hud_mode):
+		Ads.rewarded_ready_changed.disconnect(_refresh_hud_mode)
+	Ads.set_banner_visible(false)
 
 
 ## Rebuild everything that baked in the old theme's colors or language.
@@ -307,6 +322,15 @@ func _build_hud() -> void:
 		b.pressed.connect(_on_power_pressed.bind(kind))
 		hud.add_child(b)
 		power_buttons[kind] = b
+	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 
 
@@ -323,25 +347,29 @@ func _refresh_hud_mode() -> void:
 	if has_banner:
 		tutorial_label.text = Lang.t(banner_key)
 	_update_best_progress()
+	var ad_ready := Ads.is_rewarded_ready()
 	for kind in power_buttons:
 		var b: PowerupButton = power_buttons[kind]
 		b.visible = not in_tutorial
+		var cnt := SaveData.powerup_count(kind)
 		b.set_state(
-			SaveData.powerup_count(kind),
+			cnt,
 			aim_mode == kind,
 			SaveData.powerup_charge_ratio(kind),
-			SaveData.powerup_charge_seconds_left(kind))
+			SaveData.powerup_charge_seconds_left(kind),
+			ad_ready and cnt <= 0)
 
 
 func _layout() -> void:
 	view_size = get_viewport_rect().size
-	# Keep clear of notches / system bars on phones.
+	# Keep clear of notches / system bars and the reserved bottom AdMob banner.
 	var insets := UIKit.safe_insets(get_viewport())
 	var top_safe := 60.0 + insets.x
 	var screen_bottom := view_size.y - insets.y
-	# The power-up bar sits at the very bottom; the board and tray share
-	# the space above it.
-	var bottom_safe := screen_bottom - POWER_BAR_HEIGHT
+	var banner_h := maxf(Ads.reserved_banner_height(), banner_preview_height)
+	var power_bar_bottom := screen_bottom - banner_h
+	# The power-up bar sits directly above the protective banner gap; board and tray share the space above.
+	var bottom_safe := power_bar_bottom - POWER_BAR_HEIGHT
 
 	var board_px := minf(view_size.x - 80.0, 1000.0)
 	board_px = minf(board_px, (bottom_safe - top_safe) * 0.53)
@@ -352,7 +380,7 @@ func _layout() -> void:
 	CellPainter.set_base_size(_cell_rect(0, 0).size.x)
 	board_origin = Vector2(
 		(view_size.x - board_px) * 0.5,
-		maxf(top_safe + 375.0, top_safe + (bottom_safe - top_safe) * 0.48 - board_px * 0.5))
+		maxf(top_safe + 355.0, top_safe + (bottom_safe - top_safe) * 0.49 - board_px * 0.5))
 
 	var board_bottom := board_origin.y + board_px
 	var tray_y := board_bottom + (bottom_safe - board_bottom) * 0.5
@@ -373,7 +401,17 @@ func _layout() -> void:
 	for i in order.size():
 		var b: PowerupButton = power_buttons[order[i]]
 		b.size = Vector2(btn_w, btn_h)
-		b.position = Vector2(bar_x + i * (btn_w + bar_gap), screen_bottom - POWER_BAR_HEIGHT + 8)
+		b.position = Vector2(bar_x + i * (btn_w + bar_gap), power_bar_bottom - POWER_BAR_HEIGHT + 8)
+
+	if ad_spacer != null and ad_divider != null:
+		var show_slot := banner_h > 0.0
+		ad_spacer.visible = show_slot
+		ad_divider.visible = show_slot
+		if show_slot:
+			ad_spacer.position = Vector2(0.0, power_bar_bottom)
+			ad_spacer.size = Vector2(view_size.x, view_size.y - power_bar_bottom)
+			ad_divider.position = Vector2(0.0, power_bar_bottom)
+			ad_divider.size = Vector2(view_size.x, 3.0)
 
 	best_label.size = Vector2(view_size.x * 0.6, 130)
 	if Lang.is_rtl():
@@ -848,7 +886,16 @@ func _show_daily_win_panel(reward_kind: String) -> void:
 	panel.add_button("OK", func():
 		panel.close()
 		_close_overlay()
-		_refresh_hud_mode(), Palette.button_primary)
+		# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
+	_refresh_hud_mode(), Palette.button_primary)
 	_show_overlay(panel)
 
 
@@ -875,6 +922,7 @@ func _update_best_progress() -> void:
 func _on_game_over() -> void:
 	SaveData.saved_game = {}
 	SaveData.write()
+	Ads.notify_game_over()
 	var is_new_best := state.score > best_at_start
 	var tw := create_tween()
 	tw.tween_interval(0.25)
@@ -888,8 +936,10 @@ func _on_game_over() -> void:
 func _show_game_over_panel(is_new_best: bool) -> void:
 	var panel := GameOverPanel.new()
 	panel.setup(state.score, SaveData.best_score, is_new_best)
-	panel.play_again_pressed.connect(_restart)
-	panel.home_pressed.connect(func(): exit_to_menu.emit())
+	panel.play_again_pressed.connect(func():
+		Ads.show_interstitial(_restart))
+	panel.home_pressed.connect(func():
+		Ads.show_interstitial(func(): exit_to_menu.emit()))
 	_show_overlay(panel)
 
 
@@ -904,7 +954,16 @@ func _update_powerup_charges(delta: float) -> void:
 	var earned := SaveData.advance_powerup_charges(delta)
 	if not earned.is_empty():
 		Audio.play("new_best", 1.15)
-		_refresh_hud_mode()
+		# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
+	_refresh_hud_mode()
 		for kind in earned:
 			if power_buttons.has(kind):
 				var b: PowerupButton = power_buttons[kind]
@@ -925,6 +984,8 @@ func _on_power_pressed(kind: String) -> void:
 		_cancel_aim() # tapping the active button again cancels it
 		return
 	if SaveData.powerup_count(kind) <= 0:
+		if Ads.is_rewarded_ready():
+			_open_reward_powerup_panel(kind)
 		return
 	match kind:
 		"shuffle":
@@ -949,12 +1010,74 @@ func _on_power_pressed(kind: String) -> void:
 		"hammer", "bomb":
 			aim_mode = kind
 			banner_key = "TAP_HAMMER" if kind == "hammer" else "TAP_BOMB"
+			# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
+	_refresh_hud_mode()
+
+
+func _open_reward_powerup_panel(kind: String) -> void:
+	var panel := OverlayPanel.new()
+	var p_name := Lang.t("POWER_" + kind.to_upper())
+	panel.add_text(Lang.t("GET_FREE_POWERUP") % p_name, 52, Palette.accent)
+	var icon := PowerupIcon.new(kind, "+1", 150.0)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.box.add_child(icon)
+	panel.add_button(Lang.t("WATCH_AD_FREE"), func():
+		_close_overlay()
+		Ads.show_rewarded(func():
+			SaveData.add_powerup(kind, 1)
+			Audio.play("new_best", 1.15)
 			_refresh_hud_mode()
+			if power_buttons.has(kind):
+				var b: PowerupButton = power_buttons[kind]
+				b.flash_earned()
+				_popup("+1 %s" % p_name, b.position + Vector2(b.size.x * 0.5, -24), 48, Palette.accent)),
+		Palette.button_primary)
+	panel.add_button(Lang.t("NOT_NOW"), _close_overlay, Color("#6C35DE"))
+	_show_overlay(panel)
+
+
+func _open_reward_powerup_panel(kind: String) -> void:
+	var panel := OverlayPanel.new()
+	var p_name := Lang.t("POWER_" + kind.to_upper())
+	panel.add_text(Lang.t("GET_FREE_POWERUP") % p_name, 52, Palette.accent)
+	var icon := PowerupIcon.new(kind, "+1", 150.0)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.box.add_child(icon)
+	panel.add_button(Lang.t("WATCH_AD_FREE"), func():
+		_close_overlay()
+		Ads.show_rewarded(func():
+			SaveData.add_powerup(kind, 1)
+			Audio.play("new_best", 1.15)
+			_refresh_hud_mode()
+			if power_buttons.has(kind):
+				var b: PowerupButton = power_buttons[kind]
+				b.flash_earned()
+				_popup("+1 %s" % p_name, b.position + Vector2(b.size.x * 0.5, -24), 48, Palette.accent)),
+		Palette.button_primary)
+	panel.add_button(Lang.t("NOT_NOW"), _close_overlay, Color("#6C35DE"))
+	_show_overlay(panel)
 
 
 func _cancel_aim() -> void:
 	aim_mode = ""
 	banner_key = ""
+	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 
 
@@ -1024,6 +1147,15 @@ func _after_powerup() -> void:
 	# silently cancel them, so it is no longer offered.
 	undo_snapshot = {}
 	state.game_over = not state.has_any_move()
+	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	if state.game_over:
 		_on_game_over()
@@ -1066,6 +1198,15 @@ func _tutorial_setup(step: int) -> void:
 		if banner_key != "TUT_TRY_AGAIN":
 			banner_key = "TUT_CLEAR"
 	guide_slot = 1
+	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	_animate_tray_in()
 
@@ -1083,7 +1224,16 @@ func _tutorial_after_move(result: Dictionary) -> void:
 		tw.tween_callback(_tutorial_show_end)
 	else:
 		banner_key = "TUT_TRY_AGAIN"
-		_refresh_hud_mode()
+		# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
+	_refresh_hud_mode()
 		tw.tween_callback(_tutorial_setup.bind(2))
 
 
@@ -1111,6 +1261,15 @@ func _finish_tutorial() -> void:
 		# to the menu so it can still be continued.
 		exit_to_menu.emit()
 		return
+	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	_restart()
 
@@ -1176,6 +1335,15 @@ func _restart() -> void:
 	undo_snapshot = {}
 	if tutorial_step == 0:
 		banner_key = ""
+	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
+	ad_spacer = ColorRect.new()
+	ad_spacer.color = Color("#0A0220F2")
+	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_spacer)
+	ad_divider = ColorRect.new()
+	ad_divider.color = Color("#4A2694")
+	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	_animate_tray_in()
 

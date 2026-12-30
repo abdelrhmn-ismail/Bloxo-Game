@@ -8,7 +8,8 @@ Complete technical reference for human developers and AI agents working on **Blo
 - **Game Title:** Bloxo: Block Puzzle
 - **Android Package Name:** `com.abdelrhmnismail.bloxo`
 - **Publisher / Studio:** Povami Software (live on Google Play Production)
-- **Current Release:** `v1.4.4` (`version/code = 16`, Android `min_sdk = 24` / Android 7.0+)
+- **Current Release:** `v1.5.0` (`version/code = 17`, Android `min_sdk = 24` / Android 7.0+)
+- **Monetization:** Google AdMob (`Poing Studios v5.1.0` + UMP privacy consent): bottom adaptive Banner (reserved slot + protective dark divider gap below power-ups), Game Over Interstitial (min 2 games & 120s cooldown), voluntary Rewarded ads (`+1` power-up or gift; never post-loss Continue). Debug builds automatically use Google Test Unit IDs; release builds use live IDs.
 - **Product Mode:** **100% Solo Offline** — single-player experience only (no leaderboards, no multiplayer, no other players shown)
 - **Engine:** Godot `4.7.2-stable` (GDScript, Mobile renderer, `1080×1920` portrait viewport with `canvas_items` + `expand`)
 - **Local Godot Binary:** `../Games Tools/Godot_v4.7.2-stable_linux.x86_64`

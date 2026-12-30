@@ -4,6 +4,16 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-30 — v1.5.0 (versionCode 17)
+- **Google AdMob Integration (`addons/admob/`, `autoload/ads.gd`):**
+  - Installed **Poing Studios Godot AdMob Plugin v5.1.0** with prebuilt Android `ads` binaries matched to Godot `4.7.2.stable`, plus UMP GDPR/UK privacy consent flow (`Privacy` button shown in Settings when required).
+  - **Bottom Adaptive Banner (`scenes/game_screen.gd`):** Reserved a dedicated dark-purple slot + `36px` protective gap + divider line under the lifted power-up bar on `GameScreen` (zero board jumping, zero accidental taps on power-ups).
+  - **Interstitial Ads (`scenes/game_screen.gd`):** Shown only on natural `Game Over` transitions (`Play Again` / `Home`), gated by `INTERSTITIAL_MIN_GAMES = 2` and `INTERSTITIAL_COOLDOWN_SEC = 120`.
+  - **Voluntary Rewarded Ads (`scenes/game_screen.gd`, `scenes/menu_screen.gd`, `ui/powerup_button.gd`):** Optional `+1` power-up when tapping an empty (`0`) orb (with a crisp green play badge when ready) and optional `+1` random gift on the Menu while the hourly gift cools down — **no post-loss Continue**.
+  - Automatic Google official **Test Unit IDs** in debug builds and live AdMob IDs in signed release builds; full audio pause/resume around full-screen ads (`autoload/audio.gd`); graceful offline fallback.
+- Enabled `INTERNET` and `ACCESS_NETWORK_STATE` permissions in `export_presets.cfg`, excluded unused plugin C#/docs/skills folders from exports, and updated `docs/privacy-policy.html` + `store/listing.md` (removed "No ads" claims in all 6 languages) + `logic/strings.gd`.
+- Rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-29 — v1.4.4 (versionCode 16)
 - **Full 19-State Visual, RTL & Performance Audit Fixes:**
   - **Aim Highlight Redraw Fix (`scenes/game_screen.gd`):** Added `aim_mode` to `_top_key()` and `state.streak >= 2` to `_board_key()` so cancelling Hammer/Bomb aim immediately clears `top_layer` highlights and streak resets always clear `aura_layer`; made `_draw_aim` pulse minimum alpha clearer (`0.14..0.28`).

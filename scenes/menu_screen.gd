@@ -11,6 +11,7 @@ signal how_to_play_pressed
 
 var inventory_icons := {} # kind -> PowerupIcon
 var gift_button: Button
+var ad_gift_button: Button
 var settings_panel: SettingsPanel
 var settings_open := false
 var daily_panel: DailyPanel
@@ -72,7 +73,13 @@ func _ready() -> void:
 	gift_button = _wide_button(Lang.t("FREE_GIFT"), Color("#F09800"))
 	gift_button.pressed.connect(_claim_hourly_gift)
 	box.add_child(gift_button)
+	ad_gift_button = _wide_button(Lang.t("WATCH_AD_GIFT"), Color("#00B84C"))
+	ad_gift_button.pressed.connect(_watch_ad_for_gift)
+	ad_gift_button.visible = false
+	box.add_child(ad_gift_button)
 	_refresh_gifts()
+	Ads.rewarded_ready_changed.connect(_on_rewarded_ready_changed)
+	Ads.set_banner_visible(false)
 
 	# Everything else (sound, theme, language, hints, how to play) lives
 	# in Settings, behind the gear in the top corner.
@@ -88,6 +95,16 @@ func _ready() -> void:
 	Audio.play_music()
 	if SaveData.daily_gift_ready():
 		_show_daily_gift.call_deferred()
+
+
+func _exit_tree() -> void:
+	if Ads.rewarded_ready_changed.is_connected(_on_rewarded_ready_changed):
+		Ads.rewarded_ready_changed.disconnect(_on_rewarded_ready_changed)
+
+
+func _on_rewarded_ready_changed() -> void:
+	_last_gift_left = -2
+	_refresh_gift_button()
 
 
 func _process(_delta: float) -> void:
@@ -203,6 +220,20 @@ func _refresh_gift_button() -> void:
 	gift_button.modulate.a = 0.6 if left > 0 else 1.0
 	var text := Lang.t("FREE_GIFT") if left == 0 else Lang.t("NEXT_GIFT") % Rewards.format_time(left)
 	gift_button.text = text.to_upper()
+	if ad_gift_button != null:
+		ad_gift_button.visible = left > 0 and Ads.is_rewarded_ready()
+
+
+func _watch_ad_for_gift() -> void:
+	if not UIKit.accept_action():
+		return
+	Ads.show_rewarded(func():
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var kind := Rewards.random_kind(rng)
+		SaveData.add_powerup(kind, 1)
+		Audio.play("new_best")
+		_show_gift_panel(Lang.t("YOU_GOT"), {kind: 1}))
 
 
 func _claim_hourly_gift() -> void:

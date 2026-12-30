@@ -26,12 +26,12 @@ Bloxo: Block Puzzle
 
 **Short description**
 ```
-Free offline block puzzle! Drag blocks, clear lines, chain combos. No ads.
+Free offline block puzzle! Drag blocks, clear lines, chain combos & daily goals.
 ```
 
 **Full description**
 ```
-Bloxo is a free block puzzle game: calm, colorful and fully offline. A classic brain game you can play anywhere, with no WiFi needed and no ads.
+Bloxo is a free block puzzle game: calm, colorful and playable offline. A classic brain game you can play anywhere, with no WiFi needed.
 
 Drag pieces onto the 9×9 board. Fill a full row or column to clear it. Clear several lines at once and keep clearing to build big combos. The game ends when none of your pieces fit, so plan ahead!
 
@@ -63,7 +63,7 @@ Get free power-ups every day and every hour.
 
 ★ MADE FOR YOU
 • Plays fully offline
-• No ads
+• Free daily gifts & power-ups
 • Auto-save: continue your game any time
 • Short tutorial and smart hints
 • 6 languages: English, Arabic, French, German, Spanish, Italian
@@ -83,12 +83,12 @@ Bloxo: لغز المكعبات
 
 **Short description**
 ```
-لعبة ألغاز مكعبات مجانية بدون إنترنت! اسحب المكعبات وامسح الخطوط. بلا إعلانات.
+لعبة ألغاز مكعبات مجانية بدون إنترنت! اسحب المكعبات وامسح الخطوط وحقق الكومبو.
 ```
 
 **Full description**
 ```
-Bloxo لعبة ألغاز مكعبات مجانية، هادئة وملوّنة وتعمل بالكامل بدون إنترنت. لعبة ذكاء كلاسيكية تلعبها في أي مكان، بلا واي فاي وبلا إعلانات.
+Bloxo لعبة ألغاز مكعبات مجانية، هادئة وملوّنة ويمكنك لعبها بدون إنترنت. لعبة ذكاء كلاسيكية تلعبها في أي مكان بلا واي فاي.
 
 اسحب القطع إلى اللوحة 9×9. املأ صفًا أو عمودًا كاملًا ليختفي. امسح عدة خطوط مرة واحدة واستمر في المسح لتصنع كومبو كبير. تنتهي اللعبة عندما لا تتسع أي قطعة، فخطّط جيدًا!
 
@@ -120,7 +120,7 @@ Bloxo لعبة ألغاز مكعبات مجانية، هادئة وملوّنة 
 
 ★ مصممة لك
 • تعمل بالكامل بدون إنترنت
-• بدون إعلانات
+• هدايا وأدوات مساعدة مجانية يوميًا
 • حفظ تلقائي: أكمل لعبتك في أي وقت
 • شرح قصير وتلميحات ذكية
 • 6 لغات: العربية، الإنجليزية، الفرنسية، الألمانية، الإسبانية، الإيطالية
@@ -140,12 +140,12 @@ Bloxo : Puzzle de Blocs
 
 **Short description**
 ```
-Puzzle de blocs gratuit hors ligne ! Glisse, efface les lignes. Sans pub.
+Puzzle de blocs gratuit hors ligne ! Glisse, efface les lignes et enchaîne.
 ```
 
 **Full description**
 ```
-Bloxo est un jeu de puzzle de blocs gratuit, calme, coloré et entièrement hors ligne. Un jeu de réflexion classique à jouer partout, sans WiFi et sans publicité.
+Bloxo est un jeu de puzzle de blocs gratuit, calme, coloré et jouable hors ligne. Un jeu de réflexion classique à jouer partout, sans WiFi.
 
 Glisse les pièces sur la grille 9×9. Remplis une ligne ou une colonne pour l'effacer. Efface plusieurs lignes d'un coup et continue pour créer de gros combos. La partie se termine quand plus aucune pièce ne rentre : anticipe !
 
@@ -177,7 +177,7 @@ Des bonus gratuits chaque jour et chaque heure.
 
 ★ PENSÉ POUR TOI
 • Fonctionne entièrement hors ligne
-• Sans publicité
+• Bonus et cadeaux gratuits chaque jour
 • Sauvegarde automatique
 • Petit tutoriel et indices malins
 • 6 langues : français, anglais, arabe, allemand, espagnol, italien
@@ -197,12 +197,12 @@ Bloxo: Block-Puzzle
 
 **Short description**
 ```
-Kostenloses Block-Puzzle offline! Blöcke ziehen, Reihen räumen. Keine Werbung.
+Kostenloses Block-Puzzle offline! Blöcke ziehen, Reihen räumen & Kombos bauen.
 ```
 
 **Full description**
 ```
-Bloxo ist ein kostenloses Block-Puzzle-Spiel: ruhig, farbenfroh und komplett offline. Ein klassisches Denkspiel für überall – ohne WLAN und ohne Werbung.
+Bloxo ist ein kostenloses Block-Puzzle-Spiel: ruhig, farbenfroh und offline spielbar. Ein klassisches Denkspiel für überall – ohne WLAN.
 
 Ziehe Teile auf das 9×9-Feld. Fülle eine ganze Reihe oder Spalte, um sie zu räumen. Räume mehrere Linien auf einmal und bleib dran für große Combos. Das Spiel endet, wenn kein Teil mehr passt – plane voraus!
 
@@ -234,7 +234,7 @@ Gratis-Power-ups jeden Tag und jede Stunde.
 
 ★ FÜR DICH GEMACHT
 • Komplett offline spielbar
-• Keine Werbung
+• Tägliche Geschenke und Power-ups gratis
 • Automatisches Speichern
 • Kurzes Tutorial und clevere Tipps
 • 6 Sprachen: Deutsch, Englisch, Arabisch, Französisch, Spanisch, Italienisch
@@ -254,12 +254,12 @@ Bloxo: Puzzle de Bloques
 
 **Short description**
 ```
-¡Puzzle de bloques gratis sin conexión! Arrastra y borra líneas. Sin anuncios.
+¡Puzzle de bloques gratis sin conexión! Arrastra, borra líneas y haz combos.
 ```
 
 **Full description**
 ```
-Bloxo es un juego de puzzle de bloques gratis, tranquilo, colorido y totalmente sin conexión. Un juego de lógica clásico para jugar en cualquier lugar, sin WiFi y sin anuncios.
+Bloxo es un juego de puzzle de bloques gratis, tranquilo, colorido y jugable sin conexión. Un juego de lógica clásico para jugar en cualquier lugar, sin WiFi.
 
 Arrastra las piezas al tablero de 9×9. Completa una fila o columna para borrarla. Borra varias líneas a la vez y sigue borrando para crear grandes combos. La partida termina cuando ninguna pieza cabe, ¡así que planifica!
 
@@ -291,7 +291,7 @@ Potenciadores gratis cada día y cada hora.
 
 ★ HECHO PARA TI
 • Funciona totalmente sin conexión
-• Sin anuncios
+• Potenciadores y regalos gratis cada día
 • Guardado automático
 • Tutorial corto y pistas inteligentes
 • 6 idiomas: español, inglés, árabe, francés, alemán, italiano
@@ -311,12 +311,12 @@ Bloxo: Puzzle a Blocchi
 
 **Short description**
 ```
-Puzzle a blocchi gratis e offline! Trascina e cancella linee. Senza pubblicità.
+Puzzle a blocchi gratis e offline! Trascina, cancella linee e fai combo.
 ```
 
 **Full description**
 ```
-Bloxo è un gioco di puzzle a blocchi gratis, rilassante, colorato e completamente offline. Un classico gioco di logica da giocare ovunque, senza WiFi e senza pubblicità.
+Bloxo è un gioco di puzzle a blocchi gratis, rilassante, colorato e giocabile offline. Un classico gioco di logica da giocare ovunque, senza WiFi.
 
 Trascina i pezzi sulla griglia 9×9. Riempi una riga o una colonna per cancellarla. Cancella più linee insieme e continua per creare grandi combo. La partita finisce quando nessun pezzo entra più: pensa in anticipo!
 
@@ -348,7 +348,7 @@ Potenziamenti gratis ogni giorno e ogni ora.
 
 ★ FATTO PER TE
 • Funziona completamente offline
-• Senza pubblicità
+• Bonus e regali gratis ogni giorno
 • Salvataggio automatico
 • Breve tutorial e suggerimenti intelligenti
 • 6 lingue: italiano, inglese, arabo, francese, tedesco, spagnolo

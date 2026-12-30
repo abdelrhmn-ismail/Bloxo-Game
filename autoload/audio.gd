@@ -19,6 +19,7 @@ var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
 var _music_tween: Tween
+var _ad_paused := false
 
 
 func _ready() -> void:
@@ -36,7 +37,7 @@ func _ready() -> void:
 
 
 func play(sound_name: String, pitch: float = 1.0) -> void:
-	if not SaveData.sound_on:
+	if _ad_paused or not SaveData.sound_on:
 		return
 	var stream := _get_stream(sound_name)
 	if stream == null:
@@ -56,7 +57,7 @@ func music_for_theme() -> String:
 
 ## Plays the current theme's music (fades over from another track).
 func play_music() -> void:
-	if not SaveData.music_on:
+	if _ad_paused or not SaveData.music_on:
 		_music.stop()
 		return
 	var stream := _get_stream(music_for_theme())
@@ -82,8 +83,19 @@ func current_music() -> String:
 	return _music.stream.resource_path.get_file().get_basename()
 
 
+## Pauses/resumes game audio while a full-screen video ad is displayed.
+func set_ad_paused(paused: bool) -> void:
+	_ad_paused = paused
+	if paused:
+		stop_all()
+	else:
+		refresh_music()
+
+
 ## Call after the music setting or the theme changes.
 func refresh_music() -> void:
+	if _ad_paused:
+		return
 	if SaveData.music_on:
 		play_music()
 	else:

@@ -197,6 +197,13 @@ func use_powerup(kind: String) -> bool:
 	return true
 
 
+## Adds `amount` of `kind` (capped at Rewards.MAX_EACH) and saves.
+func add_powerup(kind: String, amount: int = 1) -> int:
+	var count := Rewards.add(powerups, kind, amount)
+	write()
+	return count
+
+
 ## Advances active play-time charging for all power-ups. Saves immediately
 ## when a power-up is earned, or periodically every ~15s of play.
 func advance_powerup_charges(delta: float) -> Array[String]:

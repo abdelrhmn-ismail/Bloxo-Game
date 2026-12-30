@@ -235,6 +235,18 @@ const TEXT := {
 		"es": "Diamante", "it": "Diamante", "ar": "ماسي"},
 	"RANK_KING": {"en": "Jewel King", "fr": "Roi des gemmes", "de": "Juwelenkönig",
 		"es": "Rey de joyas", "it": "Re dei gioielli", "ar": "ملك الجواهر"},
+
+	# --- ads / rewarded / privacy ---
+	"WATCH_AD_FREE": {"en": "Watch ad (+1)", "fr": "Pub (+1)", "de": "Werbung (+1)",
+		"es": "Ver anuncio (+1)", "it": "Video (+1)", "ar": "شاهد إعلان (+1)"},
+	"GET_FREE_POWERUP": {"en": "Get a free %s!", "fr": "%s gratuit !", "de": "Gratis %s!",
+		"es": "¡%s gratis!", "it": "%s gratis!", "ar": "احصل على %s مجانًا!"},
+	"NOT_NOW": {"en": "Not now", "fr": "Plus tard", "de": "Später",
+		"es": "Ahora no", "it": "Non ora", "ar": "ليس الآن"},
+	"WATCH_AD_GIFT": {"en": "Watch ad: +1 gift", "fr": "Pub : +1 cadeau", "de": "Werbung: +1 Geschenk",
+		"es": "Anuncio: +1 regalo", "it": "Video: +1 regalo", "ar": "شاهد إعلان: هدية +1"},
+	"PRIVACY_SETTINGS": {"en": "Privacy", "fr": "Confidentialité", "de": "Datenschutz",
+		"es": "Privacidad", "it": "Privacy", "ar": "الخصوصية"},
 }
 
 
