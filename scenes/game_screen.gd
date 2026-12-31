@@ -886,16 +886,7 @@ func _show_daily_win_panel(reward_kind: String) -> void:
 	panel.add_button("OK", func():
 		panel.close()
 		_close_overlay()
-		# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
-	_refresh_hud_mode(), Palette.button_primary)
+		_refresh_hud_mode(), Palette.button_primary)
 	_show_overlay(panel)
 
 
@@ -954,16 +945,7 @@ func _update_powerup_charges(delta: float) -> void:
 	var earned := SaveData.advance_powerup_charges(delta)
 	if not earned.is_empty():
 		Audio.play("new_best", 1.15)
-		# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
-	_refresh_hud_mode()
+		_refresh_hud_mode()
 		for kind in earned:
 			if power_buttons.has(kind):
 				var b: PowerupButton = power_buttons[kind]
@@ -1010,38 +992,7 @@ func _on_power_pressed(kind: String) -> void:
 		"hammer", "bomb":
 			aim_mode = kind
 			banner_key = "TAP_HAMMER" if kind == "hammer" else "TAP_BOMB"
-			# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
-	_refresh_hud_mode()
-
-
-func _open_reward_powerup_panel(kind: String) -> void:
-	var panel := OverlayPanel.new()
-	var p_name := Lang.t("POWER_" + kind.to_upper())
-	panel.add_text(Lang.t("GET_FREE_POWERUP") % p_name, 52, Palette.accent)
-	var icon := PowerupIcon.new(kind, "+1", 150.0)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	panel.box.add_child(icon)
-	panel.add_button(Lang.t("WATCH_AD_FREE"), func():
-		_close_overlay()
-		Ads.show_rewarded(func():
-			SaveData.add_powerup(kind, 1)
-			Audio.play("new_best", 1.15)
 			_refresh_hud_mode()
-			if power_buttons.has(kind):
-				var b: PowerupButton = power_buttons[kind]
-				b.flash_earned()
-				_popup("+1 %s" % p_name, b.position + Vector2(b.size.x * 0.5, -24), 48, Palette.accent)),
-		Palette.button_primary)
-	panel.add_button(Lang.t("NOT_NOW"), _close_overlay, Color("#6C35DE"))
-	_show_overlay(panel)
 
 
 func _open_reward_powerup_panel(kind: String) -> void:
@@ -1069,15 +1020,6 @@ func _open_reward_powerup_panel(kind: String) -> void:
 func _cancel_aim() -> void:
 	aim_mode = ""
 	banner_key = ""
-	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 
 
@@ -1147,15 +1089,6 @@ func _after_powerup() -> void:
 	# silently cancel them, so it is no longer offered.
 	undo_snapshot = {}
 	state.game_over = not state.has_any_move()
-	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	if state.game_over:
 		_on_game_over()
@@ -1198,15 +1131,6 @@ func _tutorial_setup(step: int) -> void:
 		if banner_key != "TUT_TRY_AGAIN":
 			banner_key = "TUT_CLEAR"
 	guide_slot = 1
-	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	_animate_tray_in()
 
@@ -1224,16 +1148,7 @@ func _tutorial_after_move(result: Dictionary) -> void:
 		tw.tween_callback(_tutorial_show_end)
 	else:
 		banner_key = "TUT_TRY_AGAIN"
-		# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
-	_refresh_hud_mode()
+		_refresh_hud_mode()
 		tw.tween_callback(_tutorial_setup.bind(2))
 
 
@@ -1261,15 +1176,6 @@ func _finish_tutorial() -> void:
 		# to the menu so it can still be continued.
 		exit_to_menu.emit()
 		return
-	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	_restart()
 
@@ -1335,15 +1241,6 @@ func _restart() -> void:
 	undo_snapshot = {}
 	if tutorial_step == 0:
 		banner_key = ""
-	# Protective dark backdrop + divider line behind the bottom AdMob banner slot.
-	ad_spacer = ColorRect.new()
-	ad_spacer.color = Color("#0A0220F2")
-	ad_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_spacer)
-	ad_divider = ColorRect.new()
-	ad_divider.color = Color("#4A2694")
-	ad_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(ad_divider)
 	_refresh_hud_mode()
 	_animate_tray_in()
 

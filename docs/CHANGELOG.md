@@ -4,6 +4,11 @@ Chronological log of all completed releases, features, and visual updates.
 
 ---
 
+## 2026-12-31 — v1.5.1 (versionCode 18)
+- **CRITICAL HOTFIX — Fixed Startup Parse Error in `scenes/game_screen.gd`:**
+  - Removed duplicate `_refresh_hud_mode` paste fragments left in `v1.5.0` that caused a GDScript parser error preventing `GameScreen` / `main.gd` from loading on launch.
+  - Verified `--check-only` parse across **every** `.gd` file in the game, verified `scenes/main.tscn` renders Splash → Menu → GameScreen cleanly, passed all 4 Godot tests, and rebuilt fresh signed `build/bloxo-release.aab` and `build/bloxo-release.apk`.
+
 ## 2026-12-30 — v1.5.0 (versionCode 17)
 - **Google AdMob Integration (`addons/admob/`, `autoload/ads.gd`):**
   - Installed **Poing Studios Godot AdMob Plugin v5.1.0** with prebuilt Android `ads` binaries matched to Godot `4.7.2.stable`, plus UMP GDPR/UK privacy consent flow (`Privacy` button shown in Settings when required).
